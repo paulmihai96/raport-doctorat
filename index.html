@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raport de activitate doctorală</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Spectral:ital,wght@0,500;0,600;1,500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+/* Layout: pagina unui doctorand la inginerie. Antet cu un cartuș ca pe desenul tehnic; calendarul pe săptămâni
+   (detaliile apar doar la săptămâna aleasă); activitatea în desfășurare, pe secțiuni care se deschid; cercetarea; lucrările. */
+:root {
+  --bg: #F4F6F9; --surface: #FFFFFF; --ink: #14202B; --muted: #586472; --line: #D3DAE2; --accent: #1B4F8A;
+  --frame: #14202B;
+  --c-indrumare: #1B4F8A; --c-curs: #2E7D5B; --c-admin: #6B5B95; --c-cercetare: #A86200; --c-extern: #127A87; --c-termen: #B3261E;
+  --f-display: "Spectral", Georgia, "Times New Roman", serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-label: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --f-data: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F141B; --surface: #161D27; --ink: #E4E9EF; --muted: #98A3B1; --line: #2A3441; --accent: #8DB4E8;
+  --frame: #B9C6D6;
+  --c-indrumare: #8DB4E8; --c-curs: #6CC59A; --c-admin: #ADA0DA; --c-cercetare: #E5A64C; --c-extern: #5CC3CF; --c-termen: #F07A72;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0F141B; --surface: #161D27; --ink: #E4E9EF; --muted: #98A3B1; --line: #2A3441; --accent: #8DB4E8;
+  --frame: #B9C6D6;
+  --c-indrumare: #8DB4E8; --c-curs: #6CC59A; --c-admin: #ADA0DA; --c-cercetare: #E5A64C; --c-extern: #5CC3CF; --c-termen: #F07A72;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; }
+.gut { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.55rem; line-height: 1.2; }
+h3 { font-size: 1.12rem; line-height: 1.3; }
+p { margin: 0; }
+a { color: var(--accent); }
+.label { font-family: var(--f-label); font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mono { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+/* Bara de sus */
+.topbar { border-bottom: 1px solid var(--line); background: var(--surface); }
+.topbar .gut { display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap; padding-block: 12px; }
+.brand { font-family: var(--f-label); font-weight: 600; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; }
+.brand span { color: var(--muted); font-weight: 500; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.topbar nav a { font-family: var(--f-label); font-weight: 500; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 1.5px solid transparent; }
+.topbar nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Antetul */
+.hero { border-bottom: 1px solid var(--line); background: var(--bg); }
+.hero .gut { display: grid; gap: 28px; padding-block: 44px 40px; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+.hero-top > div:first-child { display: grid; gap: 12px; min-width: 0; max-width: 64ch; }
+h1 { font-size: clamp(2.1rem, 5.5vw, 3.3rem); line-height: 1.05; letter-spacing: -.01em; }
+.lede { font-size: 1.08rem; color: var(--ink); }
+
+/* Cartușul (ca pe desenul tehnic) */
+.cartus { background: var(--surface); border: 2px solid var(--frame); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cartus > div { padding: 9px 12px 10px; border-right: 1px solid var(--frame); border-bottom: 1px solid var(--frame); display: grid; gap: 2px; align-content: start; min-width: 0; }
+.cartus dt { font-family: var(--f-label); font-size: .7rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cartus dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.cartus .s2 { grid-column: span 2; } .cartus .s3 { grid-column: span 3; } .cartus .s4 { grid-column: span 4; } .cartus .s6 { grid-column: span 6; }
+.cartus .theme dd { font-family: var(--f-display); font-size: 1.12rem; font-weight: 500; line-height: 1.35; }
+.cartus .end { border-right: 0; } .cartus .last { border-bottom: 0; }
+
+/* Exportul PDF */
+.export { display: grid; gap: 6px; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; border-radius: 4px; }
+.export-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.export select, .export button { font: inherit; font-size: .92rem; height: 38px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 0 12px; }
+.export button { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; cursor: pointer; }
+.export button:hover:not(:disabled) { filter: brightness(1.08); }
+.export button:disabled { opacity: .55; cursor: default; }
+.export .msg { font-size: .8rem; color: var(--muted); min-height: 1.2em; max-width: 34ch; }
+select:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Secțiuni */
+main.gut { display: grid; gap: 56px; padding-block: 48px 64px; }
+section { display: grid; gap: 18px; scroll-margin-top: 16px; }
+.sec-head { display: grid; gap: 4px; border-bottom: 2px solid var(--frame); padding-bottom: 10px; }
+.sec-head.row-flex { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { --c: var(--accent); display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 3px;
+  font-size: .8rem; font-weight: 500; color: var(--c); background: color-mix(in srgb, var(--c) 11%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--c) 30%, var(--surface)); white-space: nowrap; }
+.chip b { font-family: var(--f-data); font-weight: 500; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+/* Calendarul pe săptămâni: fiecare rând e o săptămână (Lu-Du) */
+.cal-shell { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cal-bar h3 { font-size: 1.2rem; }
+.nav { display: flex; gap: 6px; }
+.nav button { font: inherit; font-size: 1rem; width: 36px; height: 36px; border-radius: 3px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.nav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.nav button:disabled { opacity: .35; cursor: default; }
+.weeks { display: grid; gap: 6px; }
+.wk { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 58px;
+  padding: 8px 10px; border-radius: 3px; border: 1px solid transparent; background: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  text-align: left; font: inherit; color: inherit; }
+.wk.has { background: var(--surface); border-color: var(--line); cursor: pointer; }
+.wk.has:hover { border-color: var(--accent); }
+.wk.sel { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.wk .wid { display: grid; min-width: 0; }
+.wk .wn { font-family: var(--f-label); font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.wk.now .wn { color: var(--accent); }
+.wk .wr { font-family: var(--f-data); font-size: .84rem; white-space: nowrap; }
+.wk .evs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.wk .cnt { font-family: var(--f-data); font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.wk .none { font-size: .8rem; color: var(--muted); }
+.ev { --c: var(--accent); font-size: .74rem; line-height: 1.25; padding: 2px 5px; border-radius: 2px; color: var(--c); max-width: 100%;
+  background: color-mix(in srgb, var(--c) 13%, var(--surface)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev.termen { background: transparent; border: 1px dashed var(--c); }
+.dots { display: none; gap: 3px; flex-wrap: wrap; }
+.detail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); max-height: calc(100vh - 32px); overflow-y: auto; }
+.detail .date { font-family: var(--f-display); font-size: 1.2rem; font-weight: 600; }
+.item { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.item-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.item-top .d { font-family: var(--f-data); font-size: .85rem; font-weight: 500; }
+
+/* Activitatea în desfășurare */
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.status { font-family: var(--f-label); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 1px 8px; border-radius: 2px; border: 1px solid var(--line); color: var(--muted); }
+.status.live { color: var(--c-cercetare); border-color: color-mix(in srgb, var(--c-cercetare) 45%, var(--surface)); }
+.deadline { font-size: .95rem; }
+.deadline .mono { color: var(--c-termen); font-weight: 500; }
+.progress { display: grid; gap: 6px; padding: 12px 14px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 5%, var(--surface)); border: 1px solid var(--line); }
+.progress .row1 { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; font-size: .92rem; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--c-curs); }
+
+/* Secțiunile care se deschid */
+.folds { display: grid; gap: 8px; }
+details.fold { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+details.fold[open] { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+details.fold > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto 14px; gap: 12px; align-items: center; padding: 13px 16px; border-radius: 4px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary:hover .ft { color: var(--accent); }
+.fold .ft { display: block; font-family: var(--f-display); font-weight: 600; font-size: 1.06rem; line-height: 1.3; }
+.fold .fh { display: block; font-size: .85rem; color: var(--muted); }
+.fold .fc { font-family: var(--f-data); font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.fold .chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); justify-self: center; margin-top: -4px; }
+details.fold[open] .chev { transform: rotate(-135deg); margin-top: 4px; }
+.fold-body { padding: 14px 16px 18px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.fold-tools { display: flex; justify-content: flex-end; }
+.fold-tools button { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 2px 0; }
+
+/* Etapele articolului */
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; }
+ol.steps li { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+ol.steps li:first-child { border-top: 0; padding-top: 0; }
+.mark { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-family: var(--f-data);
+  border: 1.5px solid var(--line); color: var(--muted); margin-top: 2px; }
+ol.steps .x { display: block; margin-top: 3px; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+li.done .mark { background: var(--c-curs); border-color: var(--c-curs); color: var(--surface); }
+li.next .mark { border-color: var(--c-cercetare); color: var(--c-cercetare); }
+li.done .when { color: var(--muted); }
+.when { font-size: .8rem; white-space: nowrap; }
+li.final .when { color: var(--c-termen); font-weight: 500; }
+/* „+”: deschide comentariile Claude în dreptul pasului (doar pe pagină; apare numai pentru cine poate comenta) */
+.addnote { font: inherit; font-size: .85rem; font-weight: 600; line-height: 1; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--accent); cursor: pointer; }
+.addnote:hover { border-color: var(--accent); }
+.deadline .addnote { margin-left: 10px; vertical-align: middle; }
+
+/* Titluri, rezumat, structură, bibliografie */
+.titles { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.titles .en { display: block; font-family: var(--f-display); font-weight: 500; font-size: 1.08rem; }
+.titles .ro { display: block; font-size: .88rem; color: var(--muted); }
+.titles .tnote { display: block; margin-top: 2px; font-family: var(--f-label); font-size: .74rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.titles li + li .tnote { color: var(--muted); }
+
+/* Legătura spre PDF-ul articolului */
+.pdfline { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 3px; background: var(--surface); }
+.pdfline > span { display: grid; gap: 2px; min-width: 0; }
+.pdfline .pl { font-weight: 600; }
+.pdfline .ps { font-size: .84rem; color: var(--muted); }
+.pdfbtn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 0; border-radius: 3px; background: var(--accent); color: var(--surface); font: inherit; font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.pdfbtn:hover:not(:disabled) { filter: brightness(1.08); }
+.pdfbtn:disabled { opacity: .55; cursor: default; }
+.pdfbtn.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.pdfbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pdfview { display: grid; gap: 10px; }
+.pdfview[hidden] { display: none; }
+.pdfview-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pdfpages { display: grid; gap: 12px; max-height: 80vh; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 3px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+.pdfpages canvas { display: block; width: 100%; max-width: 820px; height: auto; margin: 0 auto; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.abstract { display: grid; gap: 10px; max-width: 74ch; }
+.abstract p { line-height: 1.6; }
+.abstract b { font-family: var(--f-label); font-size: .86rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
+.note { font-size: .84rem; color: var(--muted); }
+.outline { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+.outline .ch { font-family: var(--f-display); font-weight: 500; }
+.outline .ch .ro { margin-left: 6px; color: var(--muted); font-size: .9rem; }
+.outline .subs { display: block; font-size: .86rem; line-height: 1.45; color: var(--muted); }
+.refs { margin: 0; padding-left: 2.2em; display: grid; gap: 8px; font-size: .9rem; line-height: 1.5; }
+.refs li { padding-left: 4px; overflow-wrap: anywhere; }
+.refs li::marker { font-family: var(--f-data); font-size: .8rem; color: var(--muted); }
+
+/* Cercetarea pentru teză */
+.about { max-width: 68ch; font-size: 1.05rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* Lucrări științifice */
+.pubs { list-style: none; margin: 0; padding: 0; display: grid; }
+.pubs li { display: grid; grid-template-columns: 136px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.pubs li:first-child { border-top: 0; padding-top: 0; }
+.pubs .yr { font-family: var(--f-data); color: var(--muted); font-size: .9rem; padding-top: 3px; }
+.pubs .t { font-family: var(--f-display); font-size: 1.12rem; font-weight: 500; line-height: 1.35; }
+.pubs .body { display: grid; gap: 4px; min-width: 0; }
+
+footer { border-top: 1px solid var(--line); }
+footer .gut { padding-block: 18px 28px; font-size: .85rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+
+@media (max-width: 820px) {
+  .cal-shell, .two { grid-template-columns: 1fr; }
+  .detail { position: static; max-height: none; }
+  .cartus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartus > div, .cartus .s2, .cartus .s3, .cartus .s4 { grid-column: span 1; border-right: 1px solid var(--frame); }
+  .cartus .s6, .cartus .theme { grid-column: span 2; border-right: 0; }
+  .cartus .r2 { border-right: 0; }
+  .cartus .last { border-bottom: 1px solid var(--frame); }
+  .cartus .final { border-bottom: 0; }
+}
+@media (max-width: 560px) {
+  .wk { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 8px; }
+  .wk .wr { white-space: normal; }
+  .wk .evs .ev { display: none; }
+  .dots { display: flex; }
+  .pubs li { grid-template-columns: 1fr; gap: 4px; }
+  ol.steps li { grid-template-columns: 26px 1fr auto; }
+  ol.steps .when { grid-column: 2; grid-row: 2; }
+  details.fold > summary { padding: 12px; }
+  .fold-body { padding: 12px 12px 16px; }
+  .refs { padding-left: 1.8em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wk, .nav button, .topbar nav a, .fold .chev { transition: border-color .15s ease, color .15s ease, transform .15s ease; }
+}
+</style>
+
+<div class="topbar">
+  <div class="gut">
+    <p class="brand">P.-M. Crăciun <span>· doctorand</span></p>
+    <nav aria-label="Secțiuni">
+      <a href="#activitate">Activitate</a>
+      <a href="#in-lucru">În desfășurare</a>
+      <a href="#cercetare">Cercetare</a>
+      <a href="#lucrari">Lucrări</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="gut">
+    <div class="hero-top">
+      <div>
+        <p class="label">Student-doctorand · Inginerie și Management</p>
+        <h1 id="name"></h1>
+        <p class="lede">Integrarea inteligenței artificiale în proiectarea asistată de calculator: ansambluri generate din cod, cu informații despre cost și fiabilitate.</p>
+      </div>
+      <div class="export">
+        <label class="label" for="period">Raportul de activitate, PDF</label>
+        <div class="export-row">
+          <select id="period" aria-label="Perioada pentru export"></select>
+          <button id="pdf" type="button">Descarcă PDF</button>
+        </div>
+        <p class="msg" id="pdf-msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <dl class="cartus" id="cartus" aria-label="Datele doctorandului"></dl>
+  </div>
+</header>
+
+<main class="gut">
+  <section id="activitate" aria-labelledby="h-cal">
+    <div class="sec-head row-flex">
+      <div><p class="label">Activitate</p><h2 id="h-cal">Calendarul activităților</h2></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="cal-shell">
+      <div class="card">
+        <div class="cal-bar">
+          <h3 id="cal-title"></h3>
+          <div class="nav">
+            <button id="prev" type="button" aria-label="Luna anterioară">‹</button>
+            <button id="next" type="button" aria-label="Luna următoare">›</button>
+          </div>
+        </div>
+        <div class="weeks" id="grid"></div>
+      </div>
+      <aside class="card detail" id="detail" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <section id="in-lucru" aria-labelledby="h-lucru">
+    <div class="sec-head"><p class="label">În desfășurare</p><h2 id="h-lucru">Activitatea în desfășurare</h2></div>
+    <article class="card" id="main-card"></article>
+  </section>
+
+  <section id="cercetare" aria-labelledby="h-stadiu">
+    <div class="sec-head"><p class="label">Cercetare</p><h2 id="h-stadiu">Cercetarea pentru teză</h2></div>
+    <p class="about">Teza urmărește un sistem bazat pe inteligență artificială prin care ansambluri de piese sunt generate în SolidWorks din cod Python, pot fi modificate prin parametri și oferă informații de cost și fiabilitate, utile ca factor de decizie la nivel de management.</p>
+    <div class="two" id="side-cards"></div>
+  </section>
+
+  <section id="lucrari" aria-labelledby="h-lucrari">
+    <div class="sec-head"><p class="label">Lucrări</p><h2 id="h-lucrari">Lucrări științifice</h2></div>
+    <div class="card">
+      <ul class="pubs">
+        <li>
+          <span class="yr">mai 2026</span>
+          <div class="body">
+            <span class="t" lang="en">Integration of Artificial Intelligence in the Computer-Aided Design Process</span>
+            <span>P.-M. Crăciun, N. S. Ungureanu</span>
+            <span class="muted">Conferința internațională OPROTEH 2026, Bacău, mai 2026, secțiunea A, lucrarea A.28. Generarea parametrică a modelelor în CATIA V5 prin Python și interfața de automatizare, pornind de la cod generat cu AI.</span>
+          </div>
+        </li>
+        <li>
+          <span class="yr">în lucru</span>
+          <div class="body">
+            <span class="t" lang="en">AI-Integrated CAD: Design Time and Cost</span>
+            <span>P.-M. Crăciun, N. S. Ungureanu</span>
+            <span class="muted">Articol pentru <i lang="en">Review of Management and Economic Engineering</i>. Redactat în limba română și tradus în limba engleză, în șablonul revistei. Termen de trimitere: <span class="mono">15.11.2026</span>. Varianta actuală (PDF): <a href="#in-lucru" data-view="articol/Articol-RMEE-RO-v6.pdf">în limba română</a> · <a href="#in-lucru" data-view="articol/Articol-RMEE-EN-v6.pdf">în limba engleză</a> · detalii la <a href="#in-lucru">Activitatea în desfășurare</a>.</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="gut">
+    <span>Pagina se completează pe parcursul anului universitar. Activitățile sunt grupate pe săptămânile anului universitar (săptămâna 1: 28.09-04.10.2026); la fiecare săptămână, activitățile apar cu data la care au fost realizate.</span>
+    <span class="mono" id="foot-upd"></span>
+  </div>
+</footer>
+
+<script>
+/* ===== Datele raportului (se schimbă doar aici) ===== */
+/* Fiecare activitate are data la care s-a realizat (d); săptămâna se calculează din ea. */
+const UPDATED = "2026-12-17";
+const INFO = {
+  name: "Paul-Mihai Crăciun",
+  domain: "Inginerie și Management",
+  year: "I",
+  academicYear: "2026-2027",
+  supervisor: "Prof. dr. ing. Nicolae Stelian Ungureanu",
+  theme: "Managementul integrării inteligenței artificiale în procesul de proiectare industrială asistată de calculator",
+  periodStart: "2026-09-28"
+};
+const CATS = {
+  indrumare: { name: "Întâlniri cu conducătorul", color: "var(--c-indrumare)" },
+  curs:      { name: "Cursuri",                   color: "var(--c-curs)" },
+  admin:     { name: "Administrativ",             color: "var(--c-admin)" },
+  cercetare: { name: "Documentare și cercetare",  color: "var(--c-cercetare)" },
+  extern:    { name: "Evenimente externe",        color: "var(--c-extern)" },
+  termen:    { name: "Termene",                   color: "var(--c-termen)" }
+};
+const EVENTS = [
+  { d: "2026-09-28", cat: "admin", short: "Cont UTCN", t: "Conectarea la contul instituțional și instalarea pachetului Office",
+    desc: "Conectarea la contul creat de universitate și instalarea pachetului Office oferit de UTCN." },
+  { d: "2026-10-06", cat: "indrumare", short: "Îndrumare", t: "Întâlnire de îndrumare cu conducătorul de doctorat",
+    desc: "Prima întâlnire după admitere: stabilirea obiectivelor și a activităților pentru primul an de studii doctorale." },
+  { d: "2026-10-07", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs, în cadrul programului de pregătire universitară avansată." },
+  { d: "2026-10-08", cat: "extern", short: "Webinar CENIT", t: "Webinar CENIT: „De la V5 la Valoare: puterea CATIA V5 cu 3DEXPERIENCE”",
+    desc: "Online, cca 60 de minute. Documentare privind soluțiile CAD/PLM ale platformei 3DEXPERIENCE și licențele disponibile pentru studenți." },
+  { d: "2026-10-09", cat: "cercetare", short: "SolidWorks, Python", t: "Pregătirea instrumentelor de cercetare: SolidWorks Student și Python",
+    desc: "Descărcarea, instalarea și configurarea SolidWorks (licență Student) și Python, pentru utilizarea în cercetare." },
+  { d: "2026-10-14", cat: "indrumare", short: "Semnare acte", t: "Întâlnire cu conducătorul de doctorat",
+    desc: "Semnarea contractului de studii universitare de doctorat și a anexelor sale (contractul disciplinelor pentru anul universitar 2026-2027, notificarea privind prelucrarea datelor cu caracter personal), pentru dosarul depus la secretariatul din Cluj-Napoca." },
+  { d: "2026-10-15", cat: "curs", short: "Etică", t: "Curs: Etică și integritate academică",
+    desc: "Participare la curs, în cadrul programului de pregătire universitară avansată." },
+  { d: "2026-10-16", cat: "admin", short: "Dosar Cluj", t: "Depunerea dosarului la secretariatul din Cluj-Napoca",
+    desc: "Depunerea documentelor semnate în cadrul întâlnirii cu conducătorul de doctorat." },
+  { d: "2026-10-21", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-10-23", cat: "cercetare", short: "Documentare RMEE", t: "Documentare pentru articolul destinat revistei RMEE",
+    desc: "Analiza cerințelor editoriale ale revistei Review of Management and Economic Engineering. Stabilirea metodologiei experimentale: un model de referință realizat manual în SolidWorks, comparat cu modelul generat automat prin lanțul Claude - Python - SolidWorks." },
+  { d: "2026-10-24", cat: "cercetare", short: "Studiu de caz", t: "Definirea studiului de caz și documentare bibliografică",
+    desc: "Încadrarea articolului în aria „Engineering Economics and Cost Optimization”. Definirea studiului de caz: o linie de 3 conveioare generată automat pornind de la un model parametric de referință, cu estimarea costurilor. Alcătuirea bibliografiei tezei: 114 titluri, în format APA 7, identificate și verificate cu instrumente de căutare asistate de AI. Analiza a 18 surse cu acces liber, pentru delimitarea contribuției articolului față de lucrările existente." },
+  { d: "2026-10-25", cat: "cercetare", short: "Model de referință", t: "Experiment: modelul parametric de referință în SolidWorks",
+    desc: "Modelarea manuală, în SolidWorks, a unui conveior cu bandă parametric (profile din aluminiu, kituri standard de antrenare și de întoarcere, picioare reglabile), cu lungimea și înălțimea ca parametri globali ai ansamblului. Modelul servește drept referință pentru comparația cu generarea automată." },
+  { d: "2026-10-25", cat: "cercetare", short: "Conveior înclinat", t: "Experiment: generarea automată a unui conveior înclinat",
+    desc: "Generarea, prin lanțul Claude - Python - SolidWorks API, a unei variante înclinate a conveiorului, pornind de la modelul de referință: refolosirea pieselor existente, crearea numai a pieselor impuse de geometrie și parametri noi (înălțimea la cele două capete, lungimea pe orizontală). Verificarea cotelor, a erorilor de reconstruire și a parametrizării." },
+  { d: "2026-10-25", cat: "cercetare", short: "Linie de 3 conveioare", t: "Experiment: ansamblul liniei de 3 conveioare",
+    desc: "Asamblarea automată a unei linii formate din două conveioare orizontale (3.000 mm la 1.000 mm; 2.000 mm la 500 mm) și conveiorul înclinat, prin modificarea parametrilor modelelor existente și constrângeri între ele. Verificarea cotelor, a interferențelor și a adaptării liniei la schimbarea parametrilor." },
+  { d: "2026-10-26", cat: "cercetare", short: "Costuri", t: "Experiment: estimarea automată a costurilor liniei de 3 conveioare",
+    desc: "Calculul automat al costului pe piesă, pe conveior și pe linie, pornind de la geometria modelului (lungimile profilelor, masa tablei, numărul de îndoiri, lungimea benzii), cu prețuri de catalog documentate și estimări marcate ca atare. Au fost testate două variante de actualizare: ecuații în ansamblu (actualizare la fiecare reconstruire, dar cu timp de reconstruire mult mărit pe ansamblul cu tăieturi la unghi) și proprietăți ale fișierelor actualizate printr-o singură comandă, aleasă ca variantă de lucru. Comparația timpului de lucru: aproximativ 8 ore manual, față de aproximativ 6 ore cu sistemul asistat de AI, inclusiv modelul de referință." },
+  { d: "2026-10-27", cat: "cercetare", short: "Bibliografie", t: "Completarea bibliografiei tezei cu literatură de specialitate",
+    desc: "Adăugarea a 37 de cărți (proiectare asistată de calculator, programare CAD și Python, management, inteligență artificială 2023-2026), verificate independent. Bibliografia tezei ajunge la 151 de titluri, în format APA 7. Selectarea titlurilor pentru articolul RMEE, în acord cu media referințelor din articolele revistei." },
+  { d: "2026-10-27", cat: "cercetare", short: "Structura RMEE", t: "Structura articolului destinat revistei RMEE",
+    desc: "Formularea tezei articolului și a schiței, pornind de la prezentarea de la admitere. Structurarea pe 7 capitole, după modelul articolelor publicate în RMEE. Verificarea structurii din patru perspective (criteriile de evaluare ale revistei, progresul față de lucrarea OPROTEH 2026 și evitarea autoplagiatului, logica tezei, literatura și contribuția articolului) și revizuirea ei. Reformularea titlurilor propuse. Revizuirea structurii pe baza a 9 articole publicate în RMEE în 2025-2026: metoda organizată pe cele 5 componente din prezentarea de la admitere, obiectivele legate de întrebările de cercetare, evaluarea economică inclusă în rezultate, planul citărilor pe subcapitole (28 de referințe verificate)." },
+  { d: "2026-10-28", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-10-28", cat: "cercetare", short: "Rezumat RMEE", t: "Rezumatul articolului destinat revistei RMEE, în limba română",
+    desc: "Redactarea rezumatului structurat (Context, Metodă, Rezultate, Concluzie), pe modelul rezumatelor publicate în RMEE: 250 de cuvinte, în limita de 200-250 cerută de revistă, în formatul șablonului revistei. Urmează traducerea în limba engleză." },
+  { d: "2026-10-29", cat: "cercetare", short: "Rezumat revizuit", t: "Revizuirea rezumatului articolului destinat revistei RMEE",
+    desc: "Rezumatul reformulat într-un singur paragraf, după modelul rezumatului de la OPROTEH 2026: încadrarea generală (competitivitatea, viteza de dezvoltare, costurile), experimentul, rezultatele și concluzia. Verificat din perspectiva unui cititor din afara cercetării; cuvintele-cheie aliniate la text. 249 de cuvinte, în formatul șablonului revistei." },
+  { d: "2026-10-29", cat: "cercetare", short: "Abstract EN", t: "Traducerea rezumatului articolului destinat revistei RMEE în limba engleză",
+    desc: "Traducerea asistată de AI a rezumatului în limba engleză, cu păstrarea conținutului și a ordinii frazelor. Terminologia preluată din literatura de specialitate din bibliografia tezei. Traducerea verificată din cinci perspective (inginerie, proiectare CAD, programare și AI, economie, management) și printr-o verificare finală independentă. 249 de cuvinte, în limita cerută de revistă." },
+  { d: "2026-10-30", cat: "cercetare", short: "Bibliografie RMEE", t: "Bibliografia articolului destinat revistei RMEE",
+    desc: "Analiza bibliografiilor a 15 articole publicate în RMEE în 2025-2026: numărul și tipul referințelor, citările în text. Revizuirea selecției pentru articol față de rezumat și experiment: preprinturile înlocuite cu versiunile publicate sau eliminate, completarea cu cărți de referință. Toate sursele citite, cel puțin la nivel de rezumat. 26 de referințe în format APA 7 (16 articole, 5 cărți, 5 lucrări de conferință), verificate independent; planul citărilor în text, pe capitole." },
+  { d: "2026-10-30", cat: "cercetare", short: "Introducere RMEE", t: "Redactarea Introducerii articolului destinat revistei RMEE",
+    desc: "Analiza introducerilor din 5 articole publicate în RMEE (context, problemă, lipsuri, obiectiv, contribuție). Redactarea Introducerii în limba română, pe baza rezumatului, a lucrării OPROTEH 2026 și a prezentării de la admitere: contextul industrial, rolul costului în decizie, lucrarea anterioară, obiectivul general și cele 3 obiective specifice. Verificată din perspectiva unui cititor din afara cercetării și revizuită." },
+  { d: "2026-10-31", cat: "cercetare", short: "Literatura RMEE", t: "Redactarea capitolului „Stadiul actual al literaturii”",
+    desc: "Structurarea capitolului pe 4 subcapitole: modelarea parametrică și controlul programului CAD prin cod; AI în proiectarea CAD; estimarea costului din modelul CAD; lipsurile identificate. Redactarea și verificarea fiecărei afirmații față de sursa citată." },
+  { d: "2026-10-31", cat: "cercetare", short: "Metoda RMEE", t: "Redactarea capitolului „Metoda și experimentul”",
+    desc: "Descrierea metodei de cercetare, a sistemului folosit, a modelului de referință și a generării liniei, a calculului costului prin metoda cantitativă și a criteriilor de verificare (dimensiunile, reconstruirea fără erori, lipsa interferențelor). Figura 1: împărțirea sarcinilor între inginer și sistemul AI." },
+  { d: "2026-10-31", cat: "cercetare", short: "Rezultate, discuții", t: "Redactarea capitolelor „Rezultate” și „Discuții”",
+    desc: "Rezultatele: linia generată, costul liniei, timpul de proiectare și de obținere a costului, pe etape (Tabelul 1), varianta nouă a liniei. Discuțiile: comparația cu literatura, costul ca sprijin pentru decizie, sarcinile inginerului și limitele lucrării." },
+  { d: "2026-11-01", cat: "cercetare", short: "Implicații RMEE", t: "Redactarea capitolului „Implicații manageriale” și figurile articolului",
+    desc: "Implicațiile economice și manageriale, pentru inginer, industriale și educaționale, susținute prin 6 dintre sursele articolului. Figurile 2 și 3 (modelul de referință și linia de 3 conveioare, capturi din modelul CAD); Figura 1 la 300 dpi." },
+  { d: "2026-11-01", cat: "cercetare", short: "Concluzii RMEE", t: "Redactarea capitolului „Concluzii și direcții viitoare de cercetare”",
+    desc: "Concluziile, pe cele 3 obiective specifice. Direcțiile viitoare, pe două niveluri: repetarea experimentului (mai multe linii și mai mulți ingineri, timpul manual măsurat, limitele constructive de lungime și de înclinare) și continuarea cercetării (echipamente fără model de referință, indicatori de fiabilitate și costuri de exploatare, prețuri din oferte de la furnizori)." },
+  { d: "2026-11-01", cat: "cercetare", short: "Articol în șablon", t: "Articolul destinat revistei RMEE, complet, în șablonul revistei",
+    desc: "Asamblarea capitolelor în șablonul RMEE, cu figurile, tabelul și bibliografia; titlul, autorii și afilierile. Verificarea așezării în pagină, a cifrelor, a citărilor și a limbii, din 4 perspective. Cca 5.300 de cuvinte, 12 pagini, în limita de 6.000 cerută de revistă." },
+  { d: "2026-11-02", cat: "cercetare", short: "Verificare articol", t: "Verificarea articolului destinat revistei RMEE și corecturile",
+    desc: "Verificarea articolului complet din 6 perspective, în ordine: proiectare CAD, programare, inteligență artificială, protecția ideii, limba română și un recenzor după criteriile revistei. Corectarea textului și redactarea declarației privind utilizarea AI generative, cerută de revistă." },
+  { d: "2026-11-02", cat: "admin", short: "Cont CEEPUS", t: "Crearea contului pe platforma CEEPUS, pentru o mobilitate",
+    desc: "Crearea contului pe platforma programului CEEPUS, în vederea unei mobilități de o lună la Universitatea Tehnică din Viena." },
+  { d: "2026-11-03", cat: "admin", short: "Aplicație CEEPUS", t: "Depunerea aplicației pentru mobilitatea CEEPUS la TU Wien",
+    desc: "Depunerea aplicației pentru o mobilitate de scurtă durată (Short Term Students), în perioada 03.05-31.05.2027, la Technische Universität Wien, Department of Interchangeable Manufacturing and Industrial Metrology. Aplicația a fost transmisă instituției de origine pentru nominalizare și urmează să fie procesată de birourile naționale CEEPUS." },
+  { d: "2026-11-03", cat: "cercetare", short: "Traducere EN", t: "Traducerea articolului destinat revistei RMEE în limba engleză (în lucru)",
+    desc: "Traducerea asistată de AI a articolului complet în limba engleză, cu terminologia din literatura de specialitate, verificată din 4 perspective (proiectare mecanică, programare, inteligență artificială, revizia academică a limbii engleze). Corecturile de conținut rezultate au fost aduse și în varianta în limba română (declarația privind utilizarea AI generative, rezumatul redus la limita cerută de revistă). În lucru: ultimele corecturi și așezarea textului în limba engleză în șablonul revistei." },
+  { d: "2026-11-04", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-11-10", cat: "cercetare", short: "Experiment CATIA", t: "Experiment: primul experiment în CATIA V5, modificarea sistemului de acționare al unui utilaj",
+    desc: "Experiment în mediul industrial, cu un asistent AI integrat cu programul CATIA V5: inginerul formulează sarcina în limbaj natural, asistentul generează și rulează cod care lucrează direct asupra modelelor 3D, iar inginerul verifică și validează rezultatul. Verificarea legăturii cu CATIA prin generarea automată, prin cod, a unui reper simplu. Modificarea sistemului de acționare al unui utilaj existent: calculul forței necesare, identificarea la un furnizor a componentei de acționare potrivite și preluarea modelului ei 3D, proiectarea noilor elemente de prindere, verificarea ca nicio piesă să nu aibă coliziune în mișcare și simularea cinematică a mișcării." },
+  { d: "2026-11-10", cat: "cercetare", short: "Dispozitiv 1", t: "Experiment: proiectarea unui dispozitiv de poziționare și fixare, după unul existent",
+    desc: "Pornind de la un dispozitiv de poziționare și fixare existent, proiectarea unuia similar pentru alt reper: soluția propusă de asistent sub formă de schițe, alegerea variantei de către inginer, apoi modelarea ansamblului 3D complet, parametrizat (finalizată pe 11.11)." },
+  { d: "2026-11-11", cat: "cercetare", short: "Dispozitiv 2", t: "Experiment: al doilea dispozitiv de poziționare și fixare",
+    desc: "Aceeași cerință, pentru alt reper. Reperele noi au fost proiectate din tablă îndoită, cu o masă mai mică." },
+  { d: "2026-11-11", cat: "cercetare", short: "Traducere EN", t: "Finalizarea traducerii articolului destinat revistei RMEE în limba engleză",
+    desc: "Varianta în limba engleză adusă la zi după revizuirea variantei în limba română și așezată în șablonul revistei (12 pagini, cca 5.660 de cuvinte cu bibliografia). Verificată din 5 perspective: proiectare mecanică, programare, inteligență artificială, gramatica limbii engleze și naturalețea exprimării; corecturile, la nivel de cuvânt, fără modificarea conținutului. Corecturile cu efect asupra sensului au fost aduse și în varianta în limba română." },
+  { d: "2026-11-12", cat: "cercetare", short: "Dispozitiv 3", t: "Experiment: dispozitiv de poziționare și fixare pentru o celulă robotizată",
+    desc: "Dispozitivul menține reperul fixat pe durata operației executate de robot. Calculul forței de strângere, preluarea modelelor 3D ale componentelor din catalogul furnizorului și modelarea ansamblului. Unificarea componentelor la toate cele trei dispozitive." },
+  { d: "2026-11-12", cat: "cercetare", short: "Ajustări text", t: "Ajustarea textului și a traducerii articolului destinat revistei RMEE",
+    desc: "Verificarea variantei actuale, în limba română și în limba engleză, din 5 perspective: proiectare mecanică, programare, inteligență artificială, traducerea tehnică din română în engleză și naturalețea exprimării. Ajustări punctuale ale textului și ale traducerii (9 formulări, sub 1% din text), fără modificarea conținutului. Variantele în limba română și în limba engleză au același conținut (12 pagini fiecare)." },
+  { d: "2026-11-13", cat: "cercetare", short: "Corectări", t: "Experiment: corectarea celor trei dispozitive de poziționare și fixare",
+    desc: "Erorile semnalate de inginer au fost verificate de asistent în model și corectate la toate dispozitivele." },
+  { d: "2026-11-15", cat: "termen", short: "Termen RMEE", t: "Termen: trimiterea articolului la RMEE",
+    desc: "Termen stabilit inițial pentru trimiterea articolului. Trimiterea a fost amânată pentru verificările finale și acordul coautorilor." },
+  { d: "2026-11-16", cat: "cercetare", short: "Ranforsări", t: "Experiment: completarea și rigidizarea unui dispozitiv proiectat de inginer",
+    desc: "Intervenții direct în modelul inginerului: identificarea zonelor critice ale construcției sudate și adăugarea ranforsărilor." },
+  { d: "2026-11-17", cat: "cercetare", short: "Simulare asamblare", t: "Experiment: multiplicarea reperelor și simularea asamblării",
+    desc: "Replicarea în alte poziții a reperelor proiectate de inginer; din această sarcină a rezultat un instrument care face replicarea automat. Simularea asamblării pe dispozitiv, verificarea ca nicio piesă să nu aibă coliziune pe traseu și reglarea poziției opritoarelor." },
+  { d: "2026-11-18", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-11-18", cat: "admin", short: "Bursă CEEPUS", t: "Obținerea bursei CEEPUS pentru mobilitatea de cercetare la Technische Universität Wien",
+    desc: "Acordarea bursei CEEPUS pentru o mobilitate de scurtă durată, destinată activității la teza de doctorat, la Technische Universität Wien, Department of Interchangeable Manufacturing and Industrial Metrology, în perioada 01.05-31.05.2027, prin agenția austriacă OeAD." },
+  { d: "2026-11-22", cat: "extern", short: "Chestionar ECROS", t: "Completarea chestionarului european „Survey on Early Career Researchers in Europe” (proiectul ECROS)",
+    desc: "Online, pe platforma EUSurvey a Comisiei Europene, cca 60 de minute. Chestionar realizat în cadrul proiectului ECROS, coordonat de Cyprus University of Technology, privind condițiile academice și profesionale ale cercetătorilor la început de carieră din Europa: mediul de cercetare și finanțarea, îndrumarea și mentoratul, dezvoltarea carierei, mobilitatea, cunoașterea Cartei europene a cercetătorului și a Cadrului european de competențe al cercetătorului." },
+  { d: "2026-11-24", cat: "admin", short: "Acte CEEPUS", t: "Analiza documentelor bursei CEEPUS și pregătirea actelor de acceptare",
+    desc: "Analiza documentelor primite odată cu bursa (decizia de acordare, condițiile bursei, obligațiile bursierului CEEPUS) și completarea scrisorii de acceptare." },
+  { d: "2026-11-25", cat: "indrumare", short: "Îndrumare", t: "Întâlnire de îndrumare cu conducătorul de doctorat",
+    desc: "Discutarea mobilității CEEPUS, a articolului destinat revistei RMEE, a situației disciplinelor din semestrul I și a structurii proiectului de cercetare științifică." },
+  { d: "2026-11-25", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-11-25", cat: "admin", short: "Accept CEEPUS", t: "Acceptarea bursei CEEPUS pe platformele OeAD și CEEPUS",
+    desc: "Încărcarea scrisorii de acceptare semnate pe platforma OeAD (STIP-Online) și confirmarea bursei și a obligațiilor bursierului pe platforma CEEPUS." },
+  { d: "2026-11-18", cat: "cercetare", short: "Bazare pe utilaj", t: "Experiment: bazarea unui dispozitiv pe utilaj și înlocuirea unui reper în ansamblul sudat",
+    desc: "Pentru așezarea dispozitivului pe cadrul utilajului, asistentul a propus o soluție cu prea multe puncte de fixare (sistem supradeterminat). Inginerul a ales o bazare izostatică în 4 puncte, cu știfturi de centrare; asistentul a verificat în model două dintre puncte, iar celelalte două au rămas de rezolvat. Înlocuirea unui reper în ansamblul sudat, cu refacerea constrângerilor și verificarea interferențelor. Calculul necesarului de profile pentru un alt dispozitiv și al debitării lor din bare standard." },
+  { d: "2026-11-19", cat: "cercetare", short: "Simulare montaj", t: "Experiment: simularea cinematică completă a montajului",
+    desc: "Simularea a cuprins toate etapele montajului: așezarea dispozitivului pe utilaj, introducerea știfturilor de centrare, așezarea reperelor și strângerea lor. Verificarea interferențelor pe tot traseul nu a indicat coliziuni. Verificarea ghidajelor liniare din model (șine și patine) față de catalogul producătorului: cotele corespund." },
+  { d: "2026-11-20", cat: "cercetare", short: "Desen 2D", t: "Experiment: desenul de execuție generat prin cod (nereușit)",
+    desc: "Cerința: refacerea desenului de execuție al unui reper sudat, după rolul lui funcțional, cu cote, toleranțe și rugozități. Asistentul a constatat că desenul existent nu mai corespundea modelului și a realizat o foaie nouă, cu vederi și secțiune. Cotele, rugozitățile și bazele de referință au fost însă desenate, nu introduse cu funcțiile programului, legate de geometrie, iar inginerul nu a acceptat rezultatul. Limita constatată: prin cod nu se poate ajunge la muchiile vederilor generate, deci cotarea asociativă se poate face doar din interfața programului." },
+  { d: "2026-11-25", cat: "cercetare", short: "Listă achiziție", t: "Experiment: lista de achiziție a componentelor comerciale, identice cu modelul 3D",
+    desc: "Extragerea din model a componentelor comerciale (ghidaje liniare) și întocmirea listei pentru ofertă, cu condiția ca fiecare componentă să fie identică cu modelul 3D. Lista a fost corectată după două erori ale asistentului, identificate de inginer: o variantă de componentă mai lungă decât cea din model și codificarea preluată dintr-un catalog al altei regiuni. Lista finală a fost verificată pe catalogul european al producătorului (începută pe 23.11)." },
+  { d: "2026-11-27", cat: "cercetare", short: "Verificare BOM", t: "Experiment: verificarea listei de materiale, a fișierelor pentru execuție și a ofertei",
+    desc: "Compararea listei de materiale (cantități, grosimi) și a fișierelor exportate pentru execuție cu modelul 3D: toate corespund. Verificarea ofertei furnizorului față de lista cerută: a fost identificată o abatere (o clasă de precizie diferită de cea cerută). Începută pe 26.11." },
+  { d: "2026-12-02", cat: "cercetare", short: "Conveior CATIA", t: "Experiment: conveior parametric proiectat de la zero în CATIA V5",
+    desc: "Fără model de referință, asistentul a proiectat în CATIA V5 un conveior cu bandă, după regulile de proiectare stabilite în experimentul realizat în SolidWorks. Conveiorul se redimensionează din trei parametri (lungime, lățime, înălțime) și cuprinde rama din profile de aluminiu, capetele de antrenare și de întoarcere, rola, banda, tablele din tablă îndoită și picioarele reglabile. Modelul calculează numărul de bare standard necesare și lungimea benzii. Detaliile constructive ale tablelor au fost corectate de inginer și preluate de asistent ca reguli. Ansamblul, realizat într-o zi de lucru, a fost verificat pe mai multe seturi de dimensiuni, fără abateri." },
+  { d: "2026-12-03", cat: "cercetare", short: "Limite parametri", t: "Experiment: necesarul de materiale și limitele parametrilor conveiorului",
+    desc: "Întocmirea necesarului de materiale al conveiorului, citit din model. Rigidizarea tablelor cu profile intermediare, la cererea inginerului. Determinarea prin măsurare în model a limitelor minime și maxime ale parametrilor și impunerea lor în model. O cotă măsurată de asistent pe alt element decât cel funcțional a fost remăsurată de inginer; modelul era corect." },
+  { d: "2026-11-04", cat: "cercetare", short: "Transmitere RMEE", t: "Transmiterea articolului destinat revistei RMEE conducătorului de doctorat; varianta în limba engleză în șablonul revistei",
+    desc: "Varianta în limba română a fost transmisă conducătorului de doctorat pentru observații. Varianta în limba engleză a fost adusă la zi după cea în limba română și așezată în șablonul revistei (12 pagini), cu Figura 1 refăcută în limba engleză." },
+  { d: "2026-11-09", cat: "cercetare", short: "Ghiduri redactare", t: "Studiul ghidurilor de redactare științifică recomandate de conducătorul de doctorat și revizuirea articolului destinat revistei RMEE",
+    desc: "Studiul lucrărilor Mack (2018), „How to write a good scientific paper”, și Gastel & Day (2022), „How to write and publish a scientific paper”, ediția a 9-a. Revizuirea articolului după recomandările lor (structura, claritatea, corectitudinea gramaticală), fără modificarea conținutului." },
+  { d: "2026-11-17", cat: "cercetare", short: "Regulament UTCN", t: "Analiza Regulamentului studiilor universitare de doctorat al UTCN: etapele tezei",
+    desc: "Stabilirea primului pas oficial al tezei: proiectul de cercetare științifică (obiectivele, metodologia, riscurile, planul activităților)." },
+  { d: "2026-11-18", cat: "cercetare", short: "Proiect cercetare", t: "Proiectul de cercetare științifică: prima variantă",
+    desc: "Prima variantă a proiectului: obiectivele, pornind de la metodologia prezentată la admitere, metodologia, riscurile și planul activităților pe 8 semestre (8 pagini)." },
+  { d: "2026-11-26", cat: "cercetare", short: "Proiect cercetare", t: "Proiectul de cercetare științifică: a doua variantă",
+    desc: "Revizuirea proiectului după cerințele regulamentului: sustenabilitatea științifică și financiară, analiza fiabilității și componenta de management. 19 pagini, 33 de surse, 7 obiective." },
+  { d: "2026-12-01", cat: "cercetare", short: "Revizuire RO", t: "Revizuirea textului în limba română al articolului destinat revistei RMEE",
+    desc: "Recitirea integrală a variantei finale: precizarea obiectivelor specifice, verificarea citărilor față de surse și corectarea exprimării. Modificările au fost aduse și în varianta în limba engleză." },
+  { d: "2026-12-02", cat: "cercetare", short: "Pregătire trimitere", t: "Verificarea finală a articolului destinat revistei RMEE și pregătirea trimiterii",
+    desc: "Verificarea finală a ambelor variante. Compararea cu lucrarea OPROTEH 2026: nicio suprapunere de text, iar ideile comune sunt citate. Crearea contului pe platforma revistei și stabilirea pașilor de trimitere, inclusiv verificarea antiplagiat a universității, obligatorie conform contractului de studii." },
+  { d: "2026-12-03", cat: "cercetare", short: "Variante finale", t: "Variantele finale ale articolului destinat revistei RMEE, în limba română și în limba engleză",
+    desc: "Ultimele corecturi ale variantei în limba engleză. Variantele finale, în limba română și în limba engleză (12 pagini fiecare), pregătite pentru acordul coautorilor." },
+  { d: "2027-01-15", cat: "termen", short: "Termen proiect", t: "Termen: predarea proiectului de cercetare științifică",
+    desc: "Predarea proiectului de cercetare științifică conducătorului de doctorat." },
+  { d: "2026-12-02", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-12-09", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." },
+  { d: "2026-11-27", cat: "admin", short: "Confirmare OeAD", t: "Confirmarea oficială a mobilității CEEPUS de către agenția OeAD",
+    desc: "Confirmarea oficială a mobilității la Technische Universität Wien, în perioada 01.05-31.05.2027, transmisă de agenția austriacă OeAD." },
+  { d: "2026-12-06", cat: "cercetare", short: "Revizuire EN", t: "Revizuirea variantei în limba engleză a articolului destinat revistei RMEE",
+    desc: "Revizuirea, frază cu frază, a Introducerii și a capitolului „Stadiul actual al literaturii”, cu păstrarea citărilor. Frazele revizuite au fost aduse în ambele variante, în limba română și în limba engleză (12 pagini; cca 5.880 de cuvinte în limba engleză, în limita de 6.000 cerută de revistă)." },
+  { d: "2026-12-09", cat: "cercetare", short: "Titlul final", t: "Titlul final și corectura variantei în limba engleză a articolului destinat revistei RMEE",
+    desc: "Stabilirea titlului final, cu acronimele scrise întreg, după recomandările ghidurilor de redactare științifică: „AI Integration in Computer-Aided Design: Time and Cost” (în limba română: „Integrarea AI în proiectarea asistată de calculator: timpul și costul”). Corectura finală a variantei în limba engleză, cu modificări minime, fără schimbarea conținutului." },
+  { d: "2026-12-09", cat: "extern", short: "Cont ECROS", t: "Crearea contului pe platforma ECROS (EUt+), pentru cercetătorii la început de carieră",
+    desc: "Înregistrarea pe platforma ECROS a alianței EUt+, ca Early Career Researcher, la invitația transmisă de Secretariatul IOSUD-UTCN." },
+  { d: "2026-12-10", cat: "cercetare", short: "Citări, Figura 1", t: "Verificarea citărilor și a bibliografiei articolului destinat revistei RMEE",
+    desc: "Verificarea citărilor în text și a celor 26 de referințe din bibliografie, în format APA 7, față de surse. Refacerea Figurii 1 (09.12), pentru lizibilitatea textului din figură, în ambele variante." },
+  { d: "2026-12-11", cat: "cercetare", short: "Acte trimitere", t: "Pregătirea documentelor pentru trimiterea articolului destinat revistei RMEE",
+    desc: "Completarea și semnarea acordului de publicare (Publishing Agreement). Pregătirea manuscrisului în limba engleză, în formatul cerut de platforma revistei, și verificarea finală a fișierelor: 12 pagini, 26 de referințe, identificatorii DOI verificați." },
+  { d: "2026-12-11", cat: "cercetare", short: "Trimitere RMEE", t: "Trimiterea articolului la revista RMEE",
+    desc: "Încărcarea manuscrisului și a acordului de publicare pe platforma revistei Review of Management and Economic Engineering. Articolul intră în procesul de evaluare al revistei." },
+  { d: "2026-12-16", cat: "curs", short: "Statistică", t: "Curs: Prelucrarea statistică a datelor",
+    desc: "Participare la curs." }
+];
+const STAGE = {
+  main: {
+    title: "Articol pentru revista Review of Management and Economic Engineering (RMEE)",
+    titleHtml: "Articol pentru <i>Review of Management and Economic Engineering</i> (RMEE)",
+    status: "Trimis, în evaluare", live: true, deadline: "2026-11-15", deadlineLabel: "Termen de trimitere",
+    desc: "Studiu de caz: o linie de 3 conveioare generată automat prin lanțul Claude - Python - SolidWorks, pornind de la un model parametric de referință, cu estimarea costurilor. Modelul realizat manual în SolidWorks servește drept referință.",
+    /* Varianta actuală a articolului (PDF exportat de Paul din Articol-RMEE-RO.docx, 03.11.2026, 22:03) */
+    /* PDF-ul din 03.11.2026, 22:16. Wordul nu se poate pune pe site (pagina servește doar PDF); câmpul docx rămâne gol */
+    /* 11.11.2026: varianta în română = Articol-RMEE-RO-v2.pdf (10.11.2026, 20:21). Lista poate avea mai multe PDF-uri (română, engleză) */
+    /* 11.11.2026, seara: româna v2 de seară (21:21) și engleza v3 (21:21) */
+    /* 12.11.2026: româna v5 și engleza v5 (după verificarea din 5 perspective) */
+    pdfs: [
+      /* 17.12.2026: româna și engleza v6, exportate din Wordurile finale din 11.12.2026 (cu ultimele corecturi) */
+      { href: "articol/Articol-RMEE-RO-v6.pdf", d: "2026-12-11", pages: 12, label: "Varianta actuală a articolului, în limba română" },
+      { href: "articol/Articol-RMEE-EN-v6.pdf", d: "2026-12-11", pages: 12, label: "Varianta actuală a articolului, în limba engleză" }
+    ],
+    /* sel: titlul folosit în articol (din 01.11.2026) */
+    titles: [
+      { en: "AI-Integrated CAD: Design Time and Cost", ro: "Proiectarea asistată de calculator integrată cu AI: timpul de proiectare și costul", sel: true },
+      { en: "AI-Integrated CAD: Time, Cost and Engineer's Role", ro: "Proiectarea asistată de calculator integrată cu AI: timp, cost și rolul inginerului" }
+    ],
+    abstract: {
+      lang: "În limba română și în limba engleză, din varianta actuală (12.11.2026)",
+      /* Rezumatul din varianta actuală a articolului (v2, 11.11.2026, seara) */
+      parts: [
+        ["Rezumat", "Competitivitatea în industrie este marcată de viteza de dezvoltare a noilor produse și concepte, iar deciziile privind continuarea proiectelor sunt influențate de costurile acestora. Lucrarea evaluează, printr-un experiment, timpul de proiectare și de obținere a costului când un sistem de inteligență artificială (AI) modelează o linie industrială formată din 3 conveioare cu bandă, într-un program de proiectare asistată de calculator (CAD). Pornind de la un conveior modelat de inginer (modelul de referință), sistemul a generat întreaga linie, care s-a reconstruit fără erori și fără interferențe între conveioare. La cererea inginerului, sistemul a căutat prețurile pieselor, a calculat din cantitățile modelului CAD costurile liniei, pe piesă și pe ansamblu, și le-a înscris în model. Conveioarele se redimensionează prin parametri, fără remodelare, iar costul se actualizează printr-o comandă rulată după schimbarea dimensiunilor. Față de estimarea proiectării manuale, timpul total s-a redus cu aproximativ 25% (de la 8 h la 6 h). Când modelul de referință există, reducerea este de aproximativ 50% (de la 4 h la 2 h). Cel mai mare câștig a fost la calculul costului, de la 2 h la 0,5 h. O variantă nouă, cu costul actualizat, s-a obținut în mai puțin de 1,5 min. Inginerul rămâne autorul modelului de referință, iar modelarea repetitivă și calculul costului trec la sistem. Conceptele noi și costurile lor se obțin mai repede, iar managementul poate lua decizii mai bine fundamentate. Așadar, companiile care încurajează utilizarea AI în cât mai multe domenii, inclusiv în proiectare, pot deveni mai competitive."]
+      ],
+      /* Rezumatul din varianta din 03.11.2026, înlocuit pe 11.11.2026 de cel din v2; păstrat, neafișat */
+      parts0311: [
+        ["Rezumat", "Competitivitatea în industrie este marcată de viteza de dezvoltare a noilor produse și concepte, iar deciziile privind continuarea proiectelor sunt influențate de costurile acestora. În cadrul acestei lucrări s-a efectuat un experiment care a constat în utilizarea unui sistem de inteligență artificială (AI) pentru modelarea unei linii industriale formate din 3 conveioare cu bandă, într-un program de proiectare asistată de calculator (CAD). Pornind de la un conveior modelat de inginer (modelul de referință), sistemul a generat întreaga linie. La cererea inginerului, sistemul a căutat prețurile pieselor, a calculat din cantitățile modelului CAD costurile liniei, pe piesă și pe ansamblu, și le-a înscris în model. Conveioarele se redimensionează prin parametri, fără remodelare, iar costul se actualizează printr-o comandă rulată după schimbarea dimensiunilor. Față de estimarea proiectării manuale, timpul total s-a redus cu aproximativ 25% (de la 8 h la 6 h). Când modelul de referință există, reducerea este de aproximativ 50% (de la 4 h la 2 h). Cel mai mare câștig a fost la calculul costului, de la 2 h la 0,5 h. Linia s-a reconstruit fără erori și fără interferențe între conveioare, iar o variantă nouă, cu costul actualizat, s-a obținut în mai puțin de 1,5 min. Inginerul rămâne autorul modelului de referință, iar modelarea repetitivă și calculul costului trec la sistem. Companiile care încurajează utilizarea AI în cât mai multe domenii, inclusiv în proiectare, pot deveni mai competitive. Astfel, conceptele noi și costurile acestora se obțin mai rapid, iar managementul ia decizii mai bine fundamentate."]
+      ],
+      /* Varianta din 29.10.2026, înlocuită pe 02.11.2026 de textul din articol; păstrată, neafișată */
+      partsOld: [
+        ["Rezumat", "Competitivitatea în industrie este marcată de viteza de dezvoltare a noilor produse și concepte, iar deciziile privind continuarea proiectelor sunt influențate, în primul rând, de costurile acestora. În cadrul acestei lucrări s-a efectuat un experiment care a constat în utilizarea unui sistem de inteligență artificială (AI) pentru modelarea unei linii industriale formate din 3 conveioare cu bandă, într-un program de proiectare asistată de calculator (CAD). Pornind de la un conveior modelat de inginer (modelul de referință), sistemul a generat întreaga linie. Mai mult de atât, tot sistemul a căutat, la cererea inginerului, prețurile pieselor și a determinat costurile liniei, direct în programul CAD, pe piesă și pe ansamblu. Conveioarele se redimensionează prin parametri, fără remodelare, iar costul se actualizează odată cu ele. Față de estimarea proiectării manuale, timpul total a rezultat mai mic cu aproximativ 25% (de la 8 h la 6 h). Când modelul de referință există, reducerea este de aproximativ 50% (de la 4 h la 2 h). Cel mai mare câștig a fost la calculul costului, de la 2 h la 0,5 h. Linia nu a avut erori sau interferențe, iar o variantă nouă, cu costul actualizat, s-a obținut în mai puțin de 1,5 min. În concluzie, inginerul rămâne autorul modelului de referință, iar modelarea repetitivă și calculul costului trec la sistem. Companiile care încurajează utilizarea AI în cât mai multe domenii, inclusiv în proiectare, pot deveni mai competitive. Astfel, conceptele noi și costurile acestora se obțin mai rapid, iar managementul ia decizii mai bine fundamentate."]
+      ],
+      keywords: "proiectare CAD asistată de AI, automatizarea proiectării, estimarea costurilor, decizie managerială, competitivitate",
+      en: {
+        text: "Competitiveness in industry is shaped by the speed at which new products and concepts are developed, and decisions on whether to continue projects are influenced by their costs. This paper experimentally evaluates the time needed for design and for obtaining the cost when an artificial intelligence (AI) system models an industrial line of three belt conveyors in computer-aided design (CAD) software. From a conveyor modeled by the engineer (the reference model), the system generated the entire line, which rebuilt without errors or interferences between conveyors. At the engineer's request, the system searched for part prices, calculated the line's costs at part and assembly level from the CAD model quantities, and recorded them in the model. The conveyors are resized parametrically, without re-modeling, and the cost is updated by running a command after the dimensions change. Compared with the estimated manual design time, the total time decreased by approximately 25% (from 8 h to 6 h). When the reference model exists, the reduction is approximately 50% (from 4 h to 2 h). The largest gain was in cost calculation, from 2 h to 0.5 h. A new variant, with the updated cost, was obtained in less than 1.5 min. The engineer remains the author of the reference model, while repetitive modeling and cost calculation shift to the system. New concepts and their costs are obtained faster, and management can make better-informed decisions. Companies that encourage AI use in as many areas as possible, including design, can therefore become more competitive.",
+        /* Abstractul din 29.10.2026, înlocuit pe 11.11.2026 de cel din varianta în engleză v3; păstrat, neafișat */
+        textOld: "Competitiveness in industry is marked by the speed at which new products and concepts are developed, and decisions on whether to continue projects are influenced primarily by their costs. In this paper, an experiment was conducted that consisted of using an artificial intelligence (AI) system to model an industrial line composed of three belt conveyors, in computer-aided design (CAD) software. Starting from a conveyor modeled by the engineer (the reference model), the system generated the entire line. Moreover, at the engineer's request, the same system searched for the part prices and determined the costs of the line directly in the CAD software, at part and assembly level. The conveyors are resized parametrically, without re-modeling, and the cost is updated along with them. Compared with the estimated manual design time, the total time was approximately 25% shorter (from 8 h to 6 h). When the reference model exists, the reduction is approximately 50% (from 4 h to 2 h). The largest gain was in cost calculation, from 2 h to 0.5 h. The line had no errors or interferences, and a new variant, with the updated cost, was obtained in less than 1.5 min. In conclusion, the engineer remains the author of the reference model, while repetitive modeling and cost calculation shift to the system. Companies that encourage the use of AI in as many areas as possible, including design, can become more competitive. In this way, new concepts and their costs are obtained faster, and management makes better-informed decisions.",
+        keywords: "AI-assisted CAD, design automation, cost estimation, managerial decision-making, competitiveness"
+      },
+      note: "Rezumatul în limba română și abstractul în limba engleză sunt cele din varianta actuală a articolului (12.11.2026)."
+    },
+    /* Structura din varianta actuală a articolului (03.11.2026) */
+    outline: [
+      { ro: "Introducere" },
+      { ro: "Stadiul actual al literaturii", subs: ["Modelarea parametrică și controlul programului CAD prin cod", "AI în proiectarea CAD", "Estimarea costului din modelul CAD", "Lipsurile din literatură"] },
+      { ro: "Metoda și experimentul", subs: ["Metoda de cercetare", "Sistemul folosit", "Modelul de referință și generarea liniei", "Calculul costului", "Măsurători și criterii de verificare"] },
+      { ro: "Rezultate", subs: ["Linia generată", "Timpul de proiectare și de obținere a costului", "Costul liniei", "Varianta nouă a liniei"] },
+      { ro: "Discuții", subs: ["Generarea liniei", "Timpul de proiectare", "Costul ca sprijin pentru decizie", "Sarcinile inginerului", "Limitele lucrării"] },
+      { ro: "Implicații manageriale", subs: ["Implicații economice și manageriale", "Implicații pentru inginer", "Implicații industriale și educaționale"] },
+      { ro: "Concluzii și direcții viitoare de cercetare", subs: ["Concluzii", "Direcții viitoare de cercetare"] },
+      { ro: "Declarație privind utilizarea AI generative" },
+      { ro: "Bibliografie" }
+    ],
+    /* Structura din schița din 27.10.2026, înlocuită pe 02.11.2026; păstrată, neafișată */
+    outlineOld: [
+      { en: "Introduction", ro: "Introducere", subs: ["1.1 Background", "1.2 Previous work", "1.3 Objectives and research questions", "1.4 Contribution and structure"] },
+      { en: "Literature Review", ro: "Analiza literaturii", subs: ["2.1 Design automation and parametric CAD", "2.2 Large language models that write CAD code", "2.3 Cost estimation in design", "2.4 Theoretical framework", "2.5 Research gap"] },
+      { en: "Research Design and Method", ro: "Metoda de cercetare", subs: ["3.1 Research design and case", "3.2 Data input and the AI-CAD link", "3.3 Error detection and correction", "3.4 Reuse of configurable models", "3.5 Cost estimation and evaluation measures"] },
+      { en: "Results", ro: "Rezultate", subs: ["4.1 Generated line", "4.2 Design and costing time", "4.3 Cost and variants", "4.4 Engineer's tasks", "4.5 Economic evaluation"] },
+      { en: "Discussion", ro: "Discuție", subs: ["5.1 Design time against the literature", "5.2 Cost as design decision support", "5.3 The engineer's tasks and the task-based view", "5.4 Limitations and future directions"] },
+      { en: "Managerial Implications", ro: "Implicații manageriale", subs: ["6.1 Economic and managerial", "6.2 Professional", "6.3 Industrial and educational"] },
+      { en: "Conclusions and Future Research", ro: "Concluzii și direcții viitoare" },
+      { en: "Declarations", ro: "Declarații" }
+    ],
+    /* Bibliografia articolului: 26 de referințe, APA 7, ordine alfabetică; aprobată de Paul pe 30.10.2026 (sursa: articol/lucrari/RMEE/bibliografie-RMEE.md) */
+    refs: [
+      ["Agrawal, A., Gans, J., & Goldfarb, A. (2022). <i>Prediction machines: The simple economics of artificial intelligence</i> (Updated and expanded ed.). Harvard Business Review Press.", ""],
+      ["Aldea, A., & Florescu, A. (2026). Scaling smart manufacturing from Industry 4.0 pilots to Industry 5.0 systems: A structured critical review. <i>Review of Management and Economic Engineering, 25</i>(3), 181–193.", "10.71235/rmee.287"],
+      ["Brynjolfsson, E., Li, D., & Raymond, L. (2025). Generative AI at work. <i>The Quarterly Journal of Economics, 140</i>(2), 889–942.", "10.1093/qje/qjae044"],
+      ["Camba, J. D., Contero, M., & Company, P. (2016). Parametric CAD modeling: An analysis of strategies for design reusability. <i>Computer-Aided Design, 74</i>, 18–31.", "10.1016/j.cad.2016.01.003"],
+      ["Crăciun, P.-M., & Ungureanu, N. S. (2026). Integration of artificial intelligence in the computer-aided design process [Abstract]. In <i>OPROTEH 2026: The 21st International Conference of Constructive Design and Technological Optimization in Machine Building Field, Conference proceedings: Abstracts</i> (pp. 46–47). Alma Mater.", ""],
+      ["Cui, K. Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S., & Salz, T. (2026). The effects of generative AI on high-skilled work: Evidence from three field experiments with software developers. <i>Management Science</i>. Advance online publication.", "10.1287/mnsc.2025.00535"],
+      ["Daareyni, A., Martikkala, A., Mokhtarian, H., & Ituarte, I. F. (2025). Generative AI meets CAD: Enhancing engineering design to manufacturing processes with large language models. <i>The International Journal of Advanced Manufacturing Technology</i>. Advance online publication.", "10.1007/s00170-025-15830-2"],
+      ["Daugherty, P. R., & Wilson, H. J. (2024). <i>Human + machine: Reimagining work in the age of AI</i> (Updated and expanded ed.). Harvard Business Review Press.", ""],
+      ["Deng, H., Khan, S., & Erkoyuncu, J. A. (2024). An investigation on utilizing large language model for industrial computer-aided design automation. <i>Procedia CIRP, 128</i>, 221–226.", "10.1016/j.procir.2024.07.049"],
+      ["Ehrlenspiel, K., Kiewert, A., & Lindemann, U. (2007). <i>Cost-efficient design</i> (M. S. Hundal, Ed.). Springer; ASME Press.", "10.1007/978-3-540-34648-7"],
+      ["Elbasani, E., Tran, T. B., Lee, S., & Lee, J. (2026). LLM-enabled automation of CAD–structural analysis via Model Context Protocol. <i>Automation in Construction, 188</i>, 107030.", "10.1016/j.autcon.2026.107030"],
+      ["Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., Feng, X., Qin, B., & Liu, T. (2025). A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions. <i>ACM Transactions on Information Systems, 43</i>(2), 1–55.", "10.1145/3703155"],
+      ["Kyratsis, P., Tzotzis, A., & Davim, J. P. (2025). <i>CAD-based programming for design and manufacturing</i>. Springer.", "10.1007/978-3-031-78747-8"],
+      ["La Rocca, G. (2012). Knowledge based engineering: Between AI and CAD. Review of a language based technology to support engineering design. <i>Advanced Engineering Informatics, 26</i>(2), 159–179.", "10.1016/j.aei.2012.02.002"],
+      ["Letaief, M. B., Tlija, M., & Louhichi, B. (2020). An approach of CAD/CAM data reuse for manufacturing cost estimation. <i>International Journal of Computer Integrated Manufacturing, 33</i>(12), 1208–1226.", "10.1080/0951192x.2020.1815842"],
+      ["Makatura, L., Foshey, M., Wang, B., Hähnlein, F., Ma, P., Deng, B., Tjandrasuwita, M., Spielberg, A., Owens, C., Chen, P. Y., Zhao, A., Zhu, A., Norton, W., Gu, E., Jacob, J., Li, Y., Schulz, A., & Matusik, W. (2024). How can large language models help humans in design and manufacturing? Part 1: Elements of the LLM-enabled computational design and manufacturing pipeline. <i>Harvard Data Science Review</i>, (Special Issue 5).", "10.1162/99608f92.cc80fe30"],
+      ["Mandloi, A., & Mandloi, P. (2026). CAD-Genesis: An open-source AI-powered add-in for natural language-driven parametric CAD modeling and cross-platform integration in SolidWorks and Fusion 360. <i>International Journal of Computer Applications, 187</i>(111), 13–19.", "10.5120/ijca0a0622233c98"],
+      ["Manuguerra, L., Mandolini, M., Germani, M., & Sartini, M. (2023). Machine learning for parametric cost estimation of axisymmetric components. <i>Proceedings of the Design Society, 3</i>, 2485–2494.", "10.1017/pds.2023.249"],
+      ["Niazi, A., Dai, J. S., Balabani, S., & Seneviratne, L. (2006). Product cost estimation: Technique classification and methodology review. <i>Journal of Manufacturing Science and Engineering, 128</i>(2), 563–575.", "10.1115/1.2137750"],
+      ["Niemann, J. (2026). From life cycle costing to life cycle value: A framework for integrating non-monetary value drivers into lifecycle-based investment decisions. <i>Review of Management and Economic Engineering, 25</i>(3), 140–160.", "10.71235/rmee.271"],
+      ["Noy, S., & Zhang, W. (2023). Experimental evidence on the productivity effects of generative artificial intelligence. <i>Science, 381</i>(6654), 187–192.", "10.1126/science.adh2586"],
+      ["Schüpbach, A., San Miguel, R., Ferchow, J., & Meboldt, M. (2025). From text to design: A framework to leverage LLM agents for automated CAD generation. <i>Proceedings of the Design Society, 5</i>, 1893–1902.", "10.1017/pds.2025.10203"],
+      ["Shaqura, M., & Shamma, J. S. (2017). An automated quadcopter CAD based design and modeling platform using Solidworks API and smart dynamic assembly. In O. Gusikhin & K. Madani (Eds.), <i>Proceedings of the 14th International Conference on Informatics in Control, Automation and Robotics</i> (Vol. 2, pp. 122–131). SCITEPRESS.", "10.5220/0006438601220131"],
+      ["Ulrich, K. T., Eppinger, S. D., & Yang, M. C. (2020). <i>Product design and development</i> (7th ed.). McGraw-Hill Education.", ""],
+      ["Wdowik, R., & Bełzo, A. (2025). Artificial intelligence-based design of assemblies in the FreeCAD software. <i>Technologia i Automatyzacja Montażu, 127</i>(1), 74–82.", "10.7862/tiam.2025.1.6"],
+      ["Zhou, J., & Camba, J. D. (2025). The status, evolution, and future challenges of multimodal large language models (LLMs) in parametric CAD. <i>Expert Systems with Applications, 282</i>, 127520.", "10.1016/j.eswa.2025.127520"]
+    ],
+    /* Lista din 27.10.2026 (28 de referințe), înlocuită pe 30.10.2026; păstrată, neafișată */
+    refsOld: [
+      ["Acemoglu, D., & Restrepo, P. (2019). Automation and new tasks: How technology displaces and reinstates labor. <i>Journal of Economic Perspectives, 33</i>(2), 3–30.", "10.1257/jep.33.2.3"],
+      ["Aldea, A., & Florescu, A. (2026). Scaling smart manufacturing from Industry 4.0 pilots to Industry 5.0 systems: A structured critical review. <i>Review of Management and Economic Engineering, 25</i>(3), 181–193.", "10.71235/rmee.287"],
+      ["Autor, D. H., Levy, F., & Murnane, R. J. (2003). The skill content of recent technological change: An empirical exploration. <i>The Quarterly Journal of Economics, 118</i>(4), 1279–1333.", "10.1162/003355303322552801"],
+      ["Badagabettu, A., Yarlagadda, S. S., & Farimani, A. B. (2024). <i>Query2CAD: Generating CAD models using natural language queries</i> (arXiv:2406.00144). arXiv.", "10.48550/arxiv.2406.00144"],
+      ["Brynjolfsson, E., Li, D., & Raymond, L. (2025). Generative AI at work. <i>The Quarterly Journal of Economics, 140</i>(2), 889–942.", "10.1093/qje/qjae044"],
+      ["Camba, J. D., Contero, M., & Company, P. (2016). Parametric CAD modeling: An analysis of strategies for design reusability. <i>Computer-Aided Design, 74</i>, 18–31.", "10.1016/j.cad.2016.01.003"],
+      ["Crăciun, P.-M., & Ungureanu, N. S. (2026). Integration of artificial intelligence in the computer-aided design process [Abstract]. In <i>Conference Proceedings: Abstracts, OPROTEH 2026</i> (pp. 46–47). Editura Alma Mater. ISSN 2457-3388.", ""],
+      ["Cui, K. Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S., & Salz, T. (2026). The effects of generative AI on high-skilled work: Evidence from three field experiments with software developers. <i>Management Science</i>. Advance online publication.", "10.1287/mnsc.2025.00535"],
+      ["Daareyni, A., Martikkala, A., Mokhtarian, H., & Ituarte, I. F. (2025). Generative AI meets CAD: Enhancing engineering design to manufacturing processes with large language models. <i>The International Journal of Advanced Manufacturing Technology</i>.", "10.1007/s00170-025-15830-2"],
+      ["Dassault Systèmes. (2025). <i>SOLIDWORKS Costing overview</i> [Online documentation]. Accessed October 27, 2026.", ""],
+      ["Deng, H., Khan, S., & Erkoyuncu, J. A. (2024). An investigation on utilizing large language model for industrial computer-aided design automation. <i>Procedia CIRP, 128</i>, 221–226.", "10.1016/j.procir.2024.07.049"],
+      ["Elbasani, E., Tran, T. B., Lee, S., & Lee, J. (2026). LLM-enabled automation of CAD–structural analysis via Model Context Protocol. <i>Automation in Construction, 188</i>, 107030.", "10.1016/j.autcon.2026.107030"],
+      ["Huang, L., Yu, W., Ma, W., Zhong, W., Feng, Z., Wang, H., Chen, Q., Peng, W., Feng, X., Qin, B., & Liu, T. (2025). A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions. <i>ACM Transactions on Information Systems, 43</i>(2), 1–55.", "10.1145/3703155"],
+      ["La Rocca, G. (2012). Knowledge based engineering: Between AI and CAD. Review of a language based technology to support engineering design. <i>Advanced Engineering Informatics, 26</i>(2), 159–179.", "10.1016/j.aei.2012.02.002"],
+      ["Makatura, L., Foshey, M., Wang, B., Hähnlein, F., Ma, P., Deng, B., Tjandrasuwita, M., Spielberg, A., Owens, C. E., Chen, P. Y., Zhao, A., Zhu, A., Norton, W. J., Gu, E., Jacob, J., Li, Y., Schulz, A., & Matusik, W. (2023). <i>How can large language models help humans in design and manufacturing?</i> (arXiv:2307.14377). arXiv.", "10.48550/arxiv.2307.14377"],
+      ["Mandloi, A., & Mandloi, P. (2026). CAD-Genesis: An open-source AI-powered add-in for natural language-driven parametric CAD modeling and cross-platform integration in SolidWorks and Fusion 360. <i>International Journal of Computer Applications, 187</i>(111), 13–19.", "10.5120/ijca0a0622233c98"],
+      ["Manuguerra, L., Mandolini, M., Germani, M., & Sartini, M. (2023). Machine learning for parametric cost estimation of axisymmetric components. <i>Proceedings of the Design Society, 3</i>, 2485–2494.", "10.1017/pds.2023.249"],
+      ["Niazi, A., Dai, J. S., Balabani, S., & Seneviratne, L. (2006). Product cost estimation: Technique classification and methodology review. <i>Journal of Manufacturing Science and Engineering, 128</i>(2), 563–575.", "10.1115/1.2137750"],
+      ["Niemann, J. (2026). From life cycle costing to life cycle value: A framework for integrating non-monetary value drivers into lifecycle-based investment decisions. <i>Review of Management and Economic Engineering, 25</i>(3), 140–160.", "10.71235/rmee.271"],
+      ["Noy, S., & Zhang, W. (2023). Experimental evidence on the productivity effects of generative artificial intelligence. <i>Science, 381</i>(6654), 187–192.", "10.1126/science.adh2586"],
+      ["Peffers, K., Tuunanen, T., Rothenberger, M. A., & Chatterjee, S. (2007). A design science research methodology for information systems research. <i>Journal of Management Information Systems, 24</i>(3), 45–77.", "10.2753/mis0742-1222240302"],
+      ["Pradas-Gómez, A., Brahma, A., & Isaksson, O. (2026). DUCTILE: Agentic large language model orchestration of engineering analysis in product development design practice. <i>Journal of Mechanical Design, 148</i>(12), 121706.", "10.1115/1.4072279"],
+      ["Radkovsky, J., & Bečvář, A. (2026). A generalized framework for CAD design automation of configurable products through CAD-PLM integration with quantitative industrial validation. <i>Automation, 7</i>(5), 146.", ""],
+      ["Schüpbach, A., San Miguel, R., Ferchow, J., & Meboldt, M. (2025). From text to design: A framework to leverage LLM agents for automated CAD generation. <i>Proceedings of the Design Society, 5</i>, 1893–1902.", "10.1017/pds.2025.10203"],
+      ["Shaqura, M., & Shamma, J. S. (2017). An automated quadcopter CAD based design and modeling platform using Solidworks API and smart dynamic assembly. In <i>Proceedings of the 14th International Conference on Informatics in Control, Automation and Robotics</i> (pp. 122–131). SCITEPRESS - Science and Technology Publications.", "10.5220/0006438601220131"],
+      ["Wdowik, R., & Bełzo, A. (2025). Artificial intelligence-based design of assemblies in the FreeCAD software. <i>Technologia i Automatyzacja Montażu, 127</i>(1), 74–82.", "10.7862/tiam.2025.1.6"],
+      ["Zawadzki, P., & Żywicki, K. (2016). Smart product design and production control for effective mass customization in the Industry 4.0 concept. <i>Management and Production Engineering Review, 7</i>(3), 105–112.", "10.1515/mper-2016-0030"],
+      ["Zhou, J., & Camba, J. D. (2025). The status, evolution, and future challenges of multimodal large language models (LLMs) in parametric CAD. <i>Expert Systems with Applications, 282</i>, 127520.", "10.1016/j.eswa.2025.127520"]
+    ],
+    steps: [
+      { t: "Analiza cerințelor editoriale ale revistei", s: "done", d: "2026-10-23",
+        x: "Limba engleză, șablonul revistei, maximum 6.000 de cuvinte cu bibliografia, citare APA, structura Introduction - Methods - Results - Discussion - Conclusions, titlu de 5-7 cuvinte, rezumat structurat de 200-250 de cuvinte; utilizarea instrumentelor AI se declară în manuscris." },
+      { t: "Încadrarea tematică și definirea studiului de caz", s: "done", d: "2026-10-24",
+        x: "Aria „Engineering Economics and Cost Optimization”. Articolul se construiește pe structura prezentării de la admitere, ca o continuare a lucrării OPROTEH 2026. Studiul de caz: o linie de 3 conveioare generată automat, cu estimarea costurilor." },
+      { t: "Bibliografia tezei: 114 titluri, APA 7", s: "done", d: "2026-10-24",
+        x: "114 titluri identificate și verificate cu instrumente de căutare asistate de AI; 30 dintre ele selectate pentru articolul RMEE." },
+      { t: "Analiza literaturii: 18 surse cu acces liber", s: "done", d: "2026-10-24",
+        x: "Delimitarea contribuției articolului față de lucrările existente: timpul de proiectare comparat cu un model de referință și costul calculat automat pe conveior și pe linie." },
+      { t: "Experimentul: modelul parametric de referință (SolidWorks)", s: "done", d: "2026-10-25",
+        x: "Conveior cu bandă: profile din aluminiu, kituri standard de antrenare și de întoarcere, picioare reglabile; lungimea și înălțimea ca parametri globali. Modelare manuală: aproximativ 4 ore." },
+      { t: "Experimentul: generarea automată (conveiorul înclinat, linia de 3 conveioare)", s: "done", d: "2026-10-25",
+        x: "Conveior înclinat (1.000 mm / 500 mm, 3.000 mm pe orizontală) și linie de 3 conveioare (3.000 mm la 1.000 mm; înclinatul; 2.000 mm la 500 mm), prin lanțul Claude - Python - SolidWorks. Fără erori de reconstruire, cote exacte, fără interferențe între conveioare." },
+      { t: "Estimarea automată a costurilor, pe conveior și pe linie; comparația timpului de lucru", s: "done", d: "2026-10-26",
+        x: "Costul liniei: aproximativ 7.600 EUR (2.700 / 2.650 / 2.250 EUR pe conveior), din prețuri de catalog și estimări marcate ca atare; actualizare printr-o singură comandă. Timp de lucru: aproximativ 8 ore manual, față de aproximativ 6 ore cu sistemul." },
+      { t: "Completarea bibliografiei tezei: 151 de titluri", s: "done", d: "2026-10-27",
+        x: "37 de cărți noi (proiectare asistată de calculator, programare CAD și Python, management, AI 2023-2026), verificate independent; selectarea titlurilor pentru articolul RMEE, în acord cu media referințelor din revistă." },
+      { t: "Teza articolului și structura pe capitole", s: "done", d: "2026-10-27",
+        x: "Teza și schița pornite de la prezentarea de la admitere; structura pe 7 capitole, după modelul articolelor publicate în RMEE. Verificată din patru perspective (criteriile de evaluare ale revistei, progresul față de OPROTEH 2026 și evitarea autoplagiatului, logica tezei, literatura și contribuția) și revizuită. Titlurile propuse, reformulate. Structura revizuită după 9 articole publicate în RMEE și după componentele metodologiei din prezentarea de la admitere; planul citărilor pe subcapitole, cu 28 de referințe verificate." },
+      { t: "Rezumatul articolului, în limba română", s: "done", d: "2026-10-28",
+        x: "Rezumat într-un singur paragraf (încadrarea, experimentul, rezultatele, concluzia), 249 de cuvinte, în formatul șablonului revistei; prima variantă pe 28.10.2026, revizuită pe 29.10.2026." },
+      { t: "Rezumatul articolului, tradus în limba engleză", s: "done", d: "2026-10-29",
+        x: "Traducere fidelă, cu terminologia din literatura de specialitate; verificată din cinci perspective (inginerie, proiectare CAD, programare și AI, economie, management) și printr-o verificare finală independentă; 249 de cuvinte." },
+      { t: "Bibliografia articolului: 26 de referințe, APA 7", s: "done", d: "2026-10-30",
+        x: "Selecția revizuită după modelul a 15 articole publicate în RMEE: 16 articole de revistă, 5 cărți, 5 lucrări de conferință, fără preprinturi. Toate sursele citite, cel puțin la nivel de rezumat, și verificate independent; planul citărilor în text pe capitole (18 grupuri, cât mediana revistei)." },
+      { t: "Redactarea Introducerii", s: "done", d: "2026-10-30",
+        x: "Pe tiparul introducerilor din 5 articole publicate în RMEE: contextul industrial, rolul costului în decizie, lucrarea anterioară (OPROTEH 2026), obiectivul general și cele 3 obiective specifice." },
+      { t: "Redactarea capitolelor: literatura, metoda și experimentul, rezultatele, discuțiile", s: "done", d: "2026-10-31",
+        x: "Stadiul actual al literaturii pe 4 subcapitole; metoda, cu Figura 1 (împărțirea sarcinilor între inginer și sistemul AI); rezultatele, cu Tabelul 1 (timpul pe etape); discuțiile, cu limitele lucrării." },
+      { t: "Redactarea capitolelor: implicațiile manageriale, concluziile și direcțiile viitoare", s: "done", d: "2026-11-01",
+        x: "Implicații economice și manageriale, pentru inginer, industriale și educaționale; concluziile pe cele 3 obiective; direcțiile viitoare pe două niveluri. Figurile 2 și 3, capturi din modelul CAD." },
+      { t: "Articolul complet, în șablonul revistei", s: "done", d: "2026-11-01",
+        x: "Toate capitolele, figurile, tabelul și bibliografia în șablonul RMEE; titlul, autorii și afilierile. Verificat din 4 perspective (așezarea, cifrele, citările, limba). Cca 5.300 de cuvinte, 12 pagini." },
+      { t: "Verificarea articolului și corecturile", s: "done", d: "2026-11-02",
+        x: "Verificare din 6 perspective: proiectare CAD, programare, inteligență artificială, protecția ideii, limba română, recenzor după criteriile revistei. Textul corectat; declarația privind utilizarea AI generative, redactată." },
+      { t: "Traducerea articolului în limba engleză", s: "done", d: "2026-11-11",
+        x: "Începută pe 03.11.2026: articolul complet tradus, cu terminologia din literatura de specialitate. Pe 11.11.2026, adusă la zi după varianta revizuită în limba română, așezată în șablonul revistei (12 pagini) și verificată din 5 perspective (proiectare mecanică, programare, inteligență artificială, gramatica limbii engleze, naturalețea exprimării)." },
+      { t: "Ajustarea textului și a traducerii", s: "done", d: "2026-11-12",
+        x: "Varianta actuală verificată în ambele limbi din 5 perspective (proiectare mecanică, programare, inteligență artificială, traducerea tehnică, naturalețea exprimării); ajustări punctuale, sub 1% din text, fără modificarea conținutului." },
+      { t: "Revizuirea textului în limba română", s: "done", d: "2026-12-01",
+        x: "Recitirea integrală a variantei finale: precizarea obiectivelor specifice, verificarea citărilor față de surse și corectarea exprimării. Modificările au fost aduse și în varianta în limba engleză." },
+      { t: "Compararea cu lucrarea OPROTEH 2026 și pregătirea trimiterii", s: "done", d: "2026-12-02",
+        x: "Nicio suprapunere de text cu lucrarea OPROTEH 2026, iar ideile comune sunt citate. Crearea contului pe platforma revistei și stabilirea pașilor de trimitere." },
+      { t: "Variantele finale, în limba română și în limba engleză", s: "done", d: "2026-12-03",
+        x: "Ultimele corecturi ale variantei în limba engleză. Variantele finale (12 pagini fiecare), pregătite pentru acordul coautorilor." },
+      { t: "Revizuirea variantei în limba engleză", s: "done", d: "2026-12-06",
+        x: "Introducerea și capitolul „Stadiul actual al literaturii”, revizuite frază cu frază, cu păstrarea citărilor. Modificările au fost aduse în ambele variante; cca 5.880 de cuvinte în limba engleză, în limita de 6.000 cerută de revistă." },
+      { t: "Titlul final și corectura variantei în limba engleză", s: "done", d: "2026-12-09",
+        x: "Titlul final, cu acronimele scrise întreg, după recomandările ghidurilor de redactare științifică: „AI Integration in Computer-Aided Design: Time and Cost”. Corectura finală, cu modificări minime, fără schimbarea conținutului." },
+      { t: "Verificarea citărilor și a bibliografiei", s: "done", d: "2026-12-10",
+        x: "Citările în text și cele 26 de referințe, în format APA 7, verificate față de surse. Figura 1 refăcută (09.12), pentru lizibilitatea textului, în ambele variante." },
+      { t: "Documentele pentru trimitere", s: "done", d: "2026-12-11",
+        x: "Acordul de publicare (Publishing Agreement) completat și semnat. Manuscrisul în limba engleză, în formatul cerut de platforma revistei, verificat: 12 pagini, 26 de referințe, identificatorii DOI verificați." },
+      { t: "Verificarea finală și trimiterea", s: "done", d: "2026-12-11",
+        x: "Manuscrisul și acordul de publicare încărcate pe platforma revistei Review of Management and Economic Engineering. Articolul intră în procesul de evaluare al revistei." }
+    ]
+  },
+  side: [
+    { title: "Cercetarea pentru teză", status: "Etapă preliminară",
+      desc: "Experimente reușite, prin lanțul Claude - Python - SolidWorks: un ansamblu parametric din 3 piese; un conveior înclinat și o linie de 3 conveioare generate automat pornind de la un model de referință, cu estimarea automată a costurilor. Analiza literaturii de specialitate: bibliografia de 151 de titluri și primele 18 surse analizate. Pentru articolul RMEE: articolul redactat în limba română și tradus în limba engleză, în șablonul revistei, și verificat." },
+    { title: "Programul de pregătire universitară avansată", status: "În desfășurare",
+      desc: "Discipline în desfășurare: Prelucrarea statistică a datelor; Etică și integritate academică." },
+    { title: "Mobilitate CEEPUS", status: "Bursă acordată și acceptată",
+      desc: "Mobilitate de scurtă durată la Technische Universität Wien, Department of Interchangeable Manufacturing and Industrial Metrology, în perioada 01.05-31.05.2027, prin programul CEEPUS. Aplicația a fost depusă pe 03.11.2026; bursa a fost acordată pe 18.11.2026 și acceptată pe 25.11.2026, pe platformele OeAD și CEEPUS." }
+  ]
+};
+
+/* ===== Utilitare ===== */
+const MONTHS = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
+const FIRST = { y: 2026, m: 9 }, LAST = { y: 2027, m: 1 };
+const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const fmt = s => s.split("-").reverse().join(".");
+const short = s => fmt(s).slice(0, 5);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const key = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const MSH = ["ian.","feb.","mar.","apr.","mai","iun.","iul.","aug.","sept.","oct.","nov.","dec."];
+const kOf = dt => key(dt.getFullYear(), dt.getMonth(), dt.getDate());
+const addDays = (s, n) => { const p = parse(s); return kOf(new Date(p.getFullYear(), p.getMonth(), p.getDate() + n)); };
+const mondayOf = s => { const p = parse(s); return addDays(s, -((p.getDay() + 6) % 7)); };
+/* Săptămâna anului universitar: săptămâna 1 = 28.09-04.10.2026 (cerința doctorandului, 26 oct 2026) */
+const START_AN = "2026-09-28";
+const saptAn = s => Math.floor(Math.round((parse(mondayOf(s)) - parse(START_AN)) / 864e5) / 7) + 1;
+const wEnd = w => addDays(w, 6);
+/* „19-25 oct.” sau „28 sept. - 4 oct.” */
+const wLabel = w => { const a = parse(w), b = parse(wEnd(w));
+  return a.getMonth() === b.getMonth() ? `${a.getDate()}-${b.getDate()} ${MSH[a.getMonth()]}` : `${a.getDate()} ${MSH[a.getMonth()]} - ${b.getDate()} ${MSH[b.getMonth()]}`; };
+/* „19-25.10.2026” sau „28.09-04.10.2026” */
+const wNum = w => { const a = fmt(w), b = fmt(wEnd(w)); return a.slice(3) === b.slice(3) ? `${a.slice(0, 2)}-${b}` : `${a.slice(0, 5)}-${b}`; };
+const wLong = w => { const a = parse(w), b = parse(wEnd(w));
+  return a.getMonth() === b.getMonth() ? `${a.getDate()}-${b.getDate()} ${MONTHS[a.getMonth()]} ${a.getFullYear()}` : `${a.getDate()} ${MONTHS[a.getMonth()]} - ${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`; };
+const plural = (n, one, many) => n === 1 ? `1 ${one}` : `${n} ${many}`;
+
+EVENTS.forEach(e => { e.w = mondayOf(e.d); });
+EVENTS.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+const byWeek = {};
+EVENTS.forEach(e => (byWeek[e.w] = byWeek[e.w] || []).push(e));
+const activities = EVENTS.filter(e => e.cat !== "termen");
+const thisWeek = mondayOf(kOf(new Date()));
+const UPD_W = mondayOf(UPDATED);
+
+/* ===== Antet și cartuș ===== */
+document.getElementById("name").textContent = INFO.name;
+document.getElementById("foot-upd").textContent = `Actualizat pe ${fmt(UPDATED)} (săptămâna ${saptAn(UPDATED)})`;
+document.getElementById("cartus").innerHTML = [
+  ["Tema de cercetare", INFO.theme, "s6 theme end"],
+  ["Doctorand", INFO.name, "s2"],
+  ["Conducător de doctorat", INFO.supervisor, "s4 end r2"],
+  ["Domeniul", INFO.domain, "s2 last"],
+  ["Anul de studii", `${INFO.year} · <span class="mono">${INFO.academicYear}</span>`, "s1 last r2"],
+  ["Activități", `<span class="mono">${activities.length}</span>`, "s1 last final"],
+  ["Actualizat", `Săpt. ${saptAn(UPDATED)} · <span class="mono">${fmt(UPDATED)}</span>`, "s2 last end r2 final"]
+].map(([k, v, cls]) => `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+
+const legend = document.getElementById("legend");
+Object.entries(CATS).forEach(([k, c]) => {
+  const n = EVENTS.filter(e => e.cat === k).length;
+  if (!n) return;
+  const el = document.createElement("span");
+  el.className = "chip"; el.style.setProperty("--c", c.color);
+  el.innerHTML = `<span class="dot"></span>${c.name} <b>${n}</b>`;
+  legend.appendChild(el);
+});
+
+/* ===== Activitatea în desfășurare: antet + secțiuni care se deschid ===== */
+(function renderStage() {
+  const m = STAGE.main;
+  const done = m.steps.filter(s => s.s === "done").length;
+  const nextStep = m.steps.find(s => s.s === "next");
+  const pct = Math.round(done / m.steps.length * 100);
+  const fold = (id, title, hint, count, body) => `
+    <details class="fold" id="${id}">
+      <summary><span><span class="ft">${title}</span>${hint ? `<span class="fh">${hint}</span>` : ""}</span><span class="fc">${count || ""}</span><span class="chev" aria-hidden="true"></span></summary>
+      <div class="fold-body">${body}</div>
+    </details>`;
+
+  let n = 0;
+  const stepsHtml = `<ol class="steps">${m.steps.map(s => { n++;
+    const mark = s.s === "done" ? "✓" : n;
+    const when = s.s === "final" ? `<span class="when mono">termen ${fmt(s.d)}</span>`
+      : s.d ? `<span class="when mono">${fmt(s.d)}</span>` : `<span class="when">urmează</span>`;
+    return `<li class="${s.s}" id="pas-${n}"><span class="mark">${mark}</span><span>${s.t}${s.x ? `<span class="x">${s.x}</span>` : ""}</span>${when}<button type="button" class="addnote" data-for="pas-${n}" hidden title="Adaugă o observație" aria-label="Adaugă o observație la: ${s.t}">+</button></li>`; }).join("")}</ol>`;
+
+  const titlesHtml = `<ol class="titles">${m.titles.map(t =>
+    `<li><span class="en" lang="en">${t.en}</span><span class="ro">${t.ro}</span><span class="tnote">${t.sel ? "Titlul folosit în articol" : "Propus anterior"}</span></li>`).join("")}</ol>`;
+
+  const pdfHtml = (m.pdfs && m.pdfs.length) ? m.pdfs.map(p => `<div class="pdfline">
+      <span><span class="pl">${p.label}</span><span class="ps">PDF · <span class="mono">${p.pages}</span> pagini · varianta din <span class="mono">${fmt(p.d)}</span> · nepublicată</span><span class="ps pdf-art-msg" aria-live="polite"></span></span>
+      <span class="pdfbtns"><button type="button" class="pdfbtn" data-view="${p.href}">Deschide PDF</button><button type="button" class="pdfbtn ghost" data-pdf="${p.href}">Descarcă PDF</button></span>
+    </div>`).join("") + `
+    <div class="pdfview" id="pdf-view" hidden>
+      <div class="pdfview-bar"><span class="ps" id="pdf-view-msg" aria-live="polite"></span><button type="button" class="pdfbtn ghost" id="pdf-close">Închide</button></div>
+      <div class="pdfpages" id="pdf-pages"></div>
+    </div>` : "";
+
+  const a = m.abstract;
+  const abstractHtml = `<div class="abstract">${a.parts.map(([k, v]) => `<p><b>${k}:</b>${v}</p>`).join("")}
+    <p><b>Cuvinte-cheie:</b>${a.keywords}</p>${a.en ? `<p lang="en"><b>Abstract:</b>${a.en.text}</p>
+    <p lang="en"><b>Keywords:</b>${a.en.keywords}</p>` : ""}<p class="note">${a.note}</p></div>`;
+
+  const outlineHtml = `<ol class="outline">${m.outline.map(c =>
+    `<li><span class="ch">${c.ro}</span>${c.subs ? `<span class="subs">${c.subs.join(" · ")}</span>` : ""}</li>`).join("")}</ol>
+    <p class="note">Capitolele și subcapitolele din varianta actuală a articolului, în limba română.</p>`;
+
+  const refsHtml = `<ol class="refs" lang="en">${m.refs.map(([r, doi]) =>
+    `<li>${r}${doi ? ` <a href="https://doi.org/${doi}" target="_blank" rel="noopener">https://doi.org/${doi}</a>` : ""}</li>`).join("")}</ol>
+    <p class="note">Varianta aprobată pe 30.10.2026: 16 articole de revistă, 5 cărți, 5 lucrări de conferință, în format APA 7, în ordine alfabetică. Selectate din bibliografia tezei, după modelul articolelor publicate în RMEE; verificate independent.</p>`;
+
+  document.getElementById("main-card").innerHTML = `
+    <div class="card-head"><h3>${m.titleHtml}</h3><span class="status ${m.live ? "live" : ""}">${m.status}</span></div>
+    <p class="deadline" id="termene">${m.deadlineLabel}: <span class="mono">${fmt(m.deadline)}</span><button type="button" class="addnote" data-for="termene" hidden title="Adaugă un termen limită">+ Termen limită</button></p>
+    <p class="muted">${m.desc}</p>
+    ${pdfHtml}
+    <div class="progress" aria-label="Progresul articolului">
+      <div class="row1"><span><b class="mono">${done}</b> din <span class="mono">${m.steps.length}</span> etape realizate</span>${nextStep ? `<span class="muted">Urmează: ${nextStep.t.toLowerCase()}</span>` : ""}</div>
+      <div class="bar"><span style="width:${pct}%"></span></div>
+    </div>
+    <div class="fold-tools"><button type="button" id="toggle-all">Deschide toate</button></div>
+    <div class="folds">
+      ${fold("f-etape", "Etapele articolului", "Ce s-a făcut pentru articol, cu data, și ce urmează", plural(m.steps.length, "etapă", "etape"), stepsHtml)}
+      ${fold("f-titluri", "Titlul articolului", "Titlul folosit în articol și varianta propusă anterior", plural(m.titles.length, "titlu", "titluri"), titlesHtml)}
+      ${fold("f-rezumat", "Rezumatul articolului", a.lang, "RO · EN", abstractHtml)}
+      ${fold("f-structura", "Structura articolului", "Capitolele și subcapitolele din varianta actuală", plural(m.outline.length, "secțiune", "secțiuni"), outlineHtml)}
+      ${fold("f-bibliografie", "Bibliografia articolului", "Referințele selectate pentru articol", plural(m.refs.length, "referință", "de referințe"), refsHtml)}
+    </div>`;
+
+  const folds = [...document.querySelectorAll("details.fold")];
+  const tg = document.getElementById("toggle-all");
+  const sync = () => { tg.textContent = folds.every(d => d.open) ? "Închide toate" : "Deschide toate"; };
+  tg.addEventListener("click", () => { const open = !folds.every(d => d.open); folds.forEach(d => { d.open = open; }); sync(); });
+  folds.forEach(d => d.addEventListener("toggle", sync));
+
+  document.getElementById("side-cards").innerHTML = STAGE.side.map(c => `
+    <article class="card">
+      <div class="card-head"><h3>${c.title}</h3><span class="status">${c.status}</span></div>
+      ${c.desc ? `<p class="muted">${c.desc}</p>` : ""}
+    </article>`).join("");
+})();
+
+/* ===== Calendarul ===== */
+const lastAct = activities[activities.length - 1];
+let cur = { y: parse(lastAct.d).getFullYear(), m: parse(lastAct.d).getMonth() };
+let selected = lastAct.w;
+
+/* Săptămânile care ating luna afișată (de la lunea dinaintea zilei 1 până la ultima zi) */
+function weeksOfMonth(y, m) {
+  const out = [];
+  const last = key(y, m, new Date(y, m + 1, 0).getDate());
+  for (let w = mondayOf(key(y, m, 1)); w <= last; w = addDays(w, 7)) out.push(w);
+  return out;
+}
+
+function renderCal() {
+  document.getElementById("cal-title").textContent = `${cap(MONTHS[cur.m])} ${cur.y}`;
+  const grid = document.getElementById("grid");
+  grid.innerHTML = weeksOfMonth(cur.y, cur.m).map(w => {
+    const evs = byWeek[w] || [];
+    const cls = ["wk", evs.length ? "has" : "", w === selected ? "sel" : "", w === thisWeek ? "now" : ""].join(" ");
+    const id = `<span class="wid"><span class="wn">Săptămâna ${saptAn(w)}</span><span class="wr">${wLabel(w)}</span></span>`;
+    if (!evs.length) return `<div class="${cls}">${id}<span class="none">-</span><span></span></div>`;
+    const chips = evs.map(e => `<span class="ev ${e.cat === "termen" ? "termen" : ""}" style="--c:${CATS[e.cat].color}">${e.short}</span>`).join("");
+    const dots = evs.map(e => `<span class="dot" style="--c:${CATS[e.cat].color}"></span>`).join("");
+    return `<button type="button" class="${cls}" data-w="${w}" aria-pressed="${w === selected}" aria-label="Săptămâna ${saptAn(w)}, ${wLong(w)}: ${plural(evs.length, "activitate", "activități")}">${id}<span class="evs">${chips}<span class="dots">${dots}</span></span><span class="cnt">${evs.length}</span></button>`;
+  }).join("");
+  grid.querySelectorAll("button.wk").forEach(b => b.addEventListener("click", () => {
+    selected = b.dataset.w; renderCal(); renderDetail();
+    if (window.matchMedia("(max-width: 820px)").matches) document.getElementById("detail").scrollIntoView({ block: "start" });
+  }));
+  document.getElementById("prev").disabled = cur.y === FIRST.y && cur.m === FIRST.m;
+  document.getElementById("next").disabled = cur.y === LAST.y && cur.m === LAST.m;
+}
+
+/* Detaliile apar doar pentru săptămâna aleasă: toate activitățile ei, cu data fiecăreia */
+function renderDetail() {
+  const box = document.getElementById("detail");
+  const evs = byWeek[selected];
+  const shown = weeksOfMonth(cur.y, cur.m);
+  const monthEvs = activities.filter(e => shown.includes(e.w));
+  if (!evs || !shown.includes(selected)) {
+    box.innerHTML = `<p class="label">${MONTHS[cur.m]} ${cur.y}</p>
+      <p class="muted">${monthEvs.length ? `${plural(monthEvs.length, "activitate", "activități")} în această lună. Alegeți o săptămână din calendar pentru detalii.` : "Nicio activitate înregistrată în această lună."}</p>`;
+    return;
+  }
+  box.innerHTML = `<p class="label">Săptămâna ${saptAn(selected)} · ${plural(evs.length, "activitate", "activități")}</p>
+    <p class="date">${wLong(selected)}</p>` +
+    evs.map(e => `<div class="item">
+      <div class="item-top"><span class="d">${fmt(e.d)}</span><span class="chip" style="--c:${CATS[e.cat].color}"><span class="dot"></span>${CATS[e.cat].name}</span></div>
+      <p><b>${e.t}</b></p><p class="muted">${e.desc}</p></div>`).join("");
+}
+
+function step(n) {
+  let m = cur.m + n, y = cur.y;
+  if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+  cur = { y, m }; renderCal(); renderDetail();
+}
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
+
+renderCal(); renderDetail();
+
+/* ===== Observațiile conducătorului =====
+   „+” deschide comentariile Claude ancorate pe pasul respectiv sau pe termene. Comentariile rămân pe pagină, nu intră în PDF.
+   Butoanele apar doar pentru cine poate comenta pe această pagină. */
+(async () => {
+  let c = null;
+  try { c = (window.claude && typeof window.claude.use === "function") ? await window.claude.use("comments") : null; } catch (e) { c = null; }
+  if (!c || typeof c.openComposer !== "function") return;
+  const btns = [...document.querySelectorAll(".addnote")];
+  const off = () => btns.forEach(b => { b.hidden = true; });
+  btns.forEach(b => {
+    b.hidden = false;
+    b.addEventListener("click", async () => {
+      const target = document.getElementById(b.dataset.for);
+      if (!target) return;
+      try { await c.openComposer({ element: target }); }
+      catch (e) { if (e && ["unavailable", "not_granted", "capability_disabled", "capability_removed", "forbidden"].includes(e.code)) off(); }
+    });
+  });
+})();
+
+/* ===== Exportul PDF ===== */
+const periodSel = document.getElementById("period");
+const monthKeys = [...new Set(activities.map(e => e.d.slice(0, 7)))].sort();
+periodSel.innerHTML = `<option value="all">Întreaga perioadă</option>` +
+  monthKeys.map(k => { const [y, m] = k.split("-").map(Number); return `<option value="${k}">${cap(MONTHS[m - 1])} ${y}</option>`; }).join("");
+
+/* Perioada se încheie cu duminica săptămânii ultimei actualizări */
+const UPD_END = wEnd(UPD_W);
+function periodOf(val) {
+  if (val === "all") return { start: INFO.periodStart, end: UPD_END, label: "întreaga perioadă", file: "integral" };
+  const [y, m] = val.split("-").map(Number);
+  const lastDay = key(y, m - 1, new Date(y, m, 0).getDate());
+  return { start: key(y, m - 1, 1), end: lastDay < UPD_END ? lastDay : UPD_END, label: `${MONTHS[m - 1]} ${y}`, file: val };
+}
+
+let fontCache = null;
+async function loadFonts() {
+  if (fontCache) return fontCache;
+  const names = { normal: "IBMPlexSerif-Regular.ttf", bold: "IBMPlexSerif-SemiBold.ttf", italic: "IBMPlexSerif-Italic.ttf" };
+  const out = {};
+  for (const [style, file] of Object.entries(names)) {
+    const r = await fetch(`fonts/${file}`);
+    if (!r.ok) throw new Error("font");
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    out[style] = { file, b64: btoa(bin) };
+  }
+  return (fontCache = out);
+}
+
+async function buildPdf(val) {
+  const P = periodOf(val);
+  const acts = activities.filter(e => e.d >= P.start && e.d <= P.end);
+  const fonts = await loadFonts();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  for (const [style, f] of Object.entries(fonts)) { doc.addFileToVFS(f.file, f.b64); doc.addFont(f.file, "Plex", style); }
+  doc.setProperties({ title: `Raport de activitate - ${INFO.name} - ${P.label}`, author: INFO.name, subject: "Raport de activitate doctorală" });
+
+  const W = 210, L = 22, R = 20, CW = W - L - R;
+  const INK = [26, 28, 32], MUTE = [96, 102, 112], RULE = [175, 180, 188], FILL = [238, 240, 243];
+  let y = 20;
+  const font = (style, size, color = INK) => { doc.setFont("Plex", style); doc.setFontSize(size); doc.setTextColor(...color); };
+
+  // Antet
+  font("bold", 8.5, MUTE);
+  doc.text("STUDII UNIVERSITARE DE DOCTORAT", L, y, { charSpace: 0.35 });
+  doc.text(`ANUL UNIVERSITAR ${INFO.academicYear}`, W - R, y, { align: "right", charSpace: 0.35 });
+  font("normal", 9, MUTE);
+  doc.text(`Domeniul: ${INFO.domain}`, L, y + 5);
+  y += 9;
+  doc.setDrawColor(...INK); doc.setLineWidth(0.5); doc.line(L, y, W - R, y);
+  doc.setLineWidth(0.15); doc.line(L, y + 1, W - R, y + 1);
+
+  // Titlu
+  y += 15;
+  font("bold", 17); doc.text("RAPORT DE ACTIVITATE", W / 2, y, { align: "center", charSpace: 0.8 });
+  y += 7;
+  font("normal", 10.5, MUTE);
+  doc.text(`Perioada raportată: ${fmt(P.start)} - ${fmt(P.end)}`, W / 2, y, { align: "center" });
+  y += 10;
+
+  // Datele doctorandului
+  doc.autoTable({
+    startY: y, margin: { left: L, right: R }, theme: "plain",
+    styles: { font: "Plex", fontSize: 10, textColor: INK, cellPadding: { top: 1.3, bottom: 1.3, left: 0, right: 2 } },
+    columnStyles: { 0: { cellWidth: 52, textColor: MUTE }, 1: { fontStyle: "bold" } },
+    body: [
+      ["Student-doctorand", INFO.name],
+      ["Domeniul de doctorat", INFO.domain],
+      ["Anul de studii", `${INFO.year} (${INFO.academicYear})`],
+      ["Conducător de doctorat", INFO.supervisor || "______________________________"],
+      ["Tema de cercetare", INFO.theme],
+      ["Data întocmirii", fmt(kOf(new Date()))]
+    ]
+  });
+  y = doc.lastAutoTable.finalY + 9;
+
+  const heading = (txt) => {
+    if (y > 260) { doc.addPage(); y = 22; }
+    font("bold", 11.5); doc.text(txt, L, y);
+    doc.setDrawColor(...RULE); doc.setLineWidth(0.2); doc.line(L, y + 1.8, W - R, y + 1.8);
+    y += 8;
+  };
+  const para = (txt, style = "normal", size = 10, color = INK, gap = 1.5) => {
+    font(style, size, color);
+    const lines = doc.splitTextToSize(txt, CW);
+    if (y + lines.length * size * 0.42 > 275) { doc.addPage(); y = 22; }
+    doc.text(lines, L, y, { lineHeightFactor: 1.35 });
+    y += lines.length * size * 0.3528 * 1.35 + gap;
+  };
+
+  // 1. Activități: doar ce s-a făcut în perioada aleasă, pe săptămâni, ca la detaliile din calendar
+  // (activitatea în desfășurare, cu titlurile, rezumatul și bibliografia, rămâne doar pe pagină)
+  heading("1. Activități desfășurate în perioada raportată");
+  if (acts.length) {
+    const body = [];
+    let nr = 0, lastW = null;
+    acts.forEach(e => {
+      if (e.w !== lastW) {
+        lastW = e.w;
+        body.push([{ content: `Săptămâna ${saptAn(e.w)} · ${wLong(e.w)}`, colSpan: 5,
+          styles: { fillColor: FILL, fontStyle: "bold", fontSize: 9.5 } }]);
+      }
+      body.push([++nr, fmt(e.d), CATS[e.cat].name, e.t, e.desc]);
+    });
+    doc.autoTable({
+      startY: y, margin: { left: L, right: R, top: 22, bottom: 24 }, theme: "grid", rowPageBreak: "avoid",
+      styles: { font: "Plex", fontSize: 9, textColor: INK, lineColor: RULE, lineWidth: 0.15, cellPadding: 2, valign: "top" },
+      headStyles: { fillColor: FILL, textColor: INK, fontStyle: "bold", valign: "middle" },
+      columnStyles: { 0: { cellWidth: 11, halign: "center" }, 1: { cellWidth: 22 }, 2: { cellWidth: 28 }, 3: { cellWidth: 42, fontStyle: "bold" } },
+      head: [["Nr. crt.", "Data", "Tipul activității", "Activitatea", "Descriere"]],
+      body
+    });
+    y = doc.lastAutoTable.finalY + 9;
+  } else {
+    para("Nu sunt activități înregistrate în această perioadă.", "italic", 10, MUTE, 6);
+  }
+
+  // 3. Sinteza (ținută pe aceeași pagină cu semnăturile)
+  const counts = Object.entries(CATS).filter(([k]) => k !== "termen")
+    .map(([k, c]) => [c.name, acts.filter(e => e.cat === k).length]).filter(r => r[1] > 0);
+  if (y + 8 + (counts.length + 2) * 7.5 + 16 + 26 > 278) { doc.addPage(); y = 22; }
+  heading("2. Sinteza perioadei");
+  doc.autoTable({
+    startY: y, margin: { left: L, right: R }, theme: "grid", tableWidth: 100,
+    styles: { font: "Plex", fontSize: 9.5, textColor: INK, lineColor: RULE, lineWidth: 0.15, cellPadding: 1.8 },
+    headStyles: { fillColor: FILL, textColor: INK, fontStyle: "bold" },
+    footStyles: { fillColor: FILL, textColor: INK, fontStyle: "bold" },
+    columnStyles: { 1: { cellWidth: 26, halign: "center" } },
+    head: [["Tipul activității", "Număr"]],
+    body: counts, foot: [["Total", acts.length]]
+  });
+  y = doc.lastAutoTable.finalY + 16;
+
+  // Semnături
+  if (y > 245) { doc.addPage(); y = 30; }
+  const colR = W - R - 62;
+  font("normal", 10);
+  doc.text("Conducător de doctorat,", L, y);
+  doc.text("Student-doctorand,", colR, y);
+  font("bold", 10);
+  if (INFO.supervisor) doc.text(INFO.supervisor, L, y + 6);
+  doc.text(INFO.name, colR, y + 6);
+  doc.setDrawColor(...INK); doc.setLineWidth(0.2);
+  doc.line(L, y + 20, L + 62, y + 20); doc.line(colR, y + 20, W - R, y + 20);
+  font("italic", 8.5, MUTE);
+  doc.text("(semnătura)", L + 31, y + 24, { align: "center" });
+  doc.text("(semnătura)", colR + 31, y + 24, { align: "center" });
+
+  // Subsol pe fiecare pagină
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(...RULE); doc.setLineWidth(0.2); doc.line(L, 283, W - R, 283);
+    font("normal", 8, MUTE);
+    doc.text(`Raport de activitate · ${INFO.name} · ${fmt(P.start)} - ${fmt(P.end)}`, L, 287.5);
+    doc.text(`Pagina ${i} din ${pages}`, W - R, 287.5, { align: "right" });
+  }
+  return { blob: doc.output("blob"), filename: `Raport_activitate_Craciun_Paul-Mihai_${P.file}.pdf` };
+}
+window.__buildPdf = buildPdf;
+
+const pdfBtn = document.getElementById("pdf");
+const pdfMsg = document.getElementById("pdf-msg");
+/* 17.12.2026: pagina merge și pe un site de sine stătător (GitHub Pages). Acolo nu există window.claude,
+   iar descărcarea se face obișnuit, prin browser, pentru oricine și de pe orice dispozitiv. Pe claude.ai rămâne ca înainte. */
+const onClaude = !!(window.claude && typeof window.claude.use === "function");
+const dlReady = onClaude ? window.claude.use("downloads") : Promise.resolve(null);
+/* Descărcare obișnuită (în afara claude.ai): pornește singură; dacă browserul n-o pornește (ex. pe telefon), rămâne un link de apăsat. */
+function browserSave(href, filename, msgEl, revoke) {
+  const a = document.createElement("a");
+  a.href = href; a.download = filename; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  if (msgEl) {
+    msgEl.textContent = `Descărcat: ${filename}. Dacă descărcarea nu a pornit, `;
+    const l = document.createElement("a");
+    l.href = href; l.download = filename; l.textContent = "apăsați aici";
+    msgEl.appendChild(l); msgEl.appendChild(document.createTextNode("."));
+  }
+  if (revoke) setTimeout(() => URL.revokeObjectURL(href), 10 * 60 * 1000);
+}
+/* Salvarea unui fișier se face doar prin „downloads”. Verificat pe 12.11.2026: pentru vizitatorii din afara organizației
+   (cu sau fără cont), platforma refuză salvarea, iar pagina nu poate porni o descărcare obișnuită a browserului.
+   Pentru ei, articolul se citește în pagină („Deschide PDF”). */
+async function saveFile(blob, filename) {
+  let dl = null;
+  try { dl = await dlReady; } catch (e) { dl = null; }
+  if (!dl) throw { code: "unavailable" };
+  await dl.save({ filename, data: blob });
+  return "saved";
+}
+
+pdfBtn.addEventListener("click", async () => {
+  pdfBtn.disabled = true; pdfMsg.textContent = "Se pregătește documentul…";
+  try {
+    if (!window.jspdf) throw { code: "lib" };
+    const { blob, filename } = await buildPdf(periodSel.value);
+    if (!onClaude) { browserSave(URL.createObjectURL(blob), filename, pdfMsg, true); return; }
+    const how = await saveFile(blob, filename);
+    pdfMsg.textContent = `Salvat: ${filename}`;
+  } catch (e) {
+    const c = e && e.code;
+    pdfMsg.textContent =
+      c === "declined" ? "Salvarea a fost anulată." :
+      c === "rate_limited" ? "O salvare e deja în curs. Încercați din nou peste câteva secunde." :
+      c === "lib" ? "Generatorul PDF nu s-a încărcat. Reîncărcați pagina." :
+      c === "unavailable" || c === "not_granted" ? "Descărcarea e disponibilă doar pentru cei din organizația autorului." :
+      "Documentul nu a putut fi generat. Reîncărcați pagina și încercați din nou.";
+  } finally { pdfBtn.disabled = false; }
+});
+
+/* ===== PDF-ul articolului: se citește direct în pagină (pdf.js), pentru orice vizitator ===== */
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+let pdfjsReady = null;
+const loadPdfJs = () => pdfjsReady || (pdfjsReady = new Promise((ok, fail) => {
+  const s = document.createElement("script");
+  s.src = PDFJS + "pdf.min.js";
+  s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); };
+  s.onerror = () => { pdfjsReady = null; fail(new Error("pdfjs")); };
+  document.head.appendChild(s);
+}));
+let pdfShown = null; /* adresa PDF-ului afișat acum */
+async function showPdf(src) {
+  const view = document.getElementById("pdf-view"), pages = document.getElementById("pdf-pages"), msg = document.getElementById("pdf-view-msg");
+  if (!view) return;
+  view.hidden = false;
+  view.scrollIntoView({ block: "start", behavior: "smooth" });
+  if (pdfShown === src) return;
+  pdfShown = null;
+  pages.innerHTML = "";
+  msg.textContent = "Se încarcă PDF-ul…";
+  try {
+    const lib = await loadPdfJs();
+    const doc = await lib.getDocument({ url: src, cMapUrl: PDFJS + "cmaps/", cMapPacked: true, standardFontDataUrl: PDFJS + "standard_fonts/" }).promise;
+    pages.innerHTML = "";
+    const w = Math.min(pages.clientWidth - 24, 820), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let i = 1; i <= doc.numPages; i++) {
+      msg.textContent = `Pagina ${i} din ${doc.numPages}…`;
+      const page = await doc.getPage(i);
+      const vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width * dpr });
+      const c = document.createElement("canvas");
+      c.width = vp.width; c.height = vp.height;
+      c.setAttribute("aria-label", `Pagina ${i} din ${doc.numPages}`);
+      pages.appendChild(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    }
+    msg.textContent = `${doc.numPages} pagini`;
+    pdfShown = src;
+  } catch (e) {
+    msg.textContent = "PDF-ul nu a putut fi afișat. Reîncărcați pagina și încercați din nou.";
+  }
+}
+document.querySelectorAll("[data-view]").forEach(el => el.addEventListener("click", ev => { ev.preventDefault(); showPdf(el.dataset.view); }));
+const pdfClose = document.getElementById("pdf-close");
+if (pdfClose) pdfClose.addEventListener("click", () => { document.getElementById("pdf-view").hidden = true; });
+
+/* ===== PDF-ul articolului: se descarcă prin „downloads” (în pagina publicată, linkurile spre fișiere sunt blocate) ===== */
+document.querySelectorAll("[data-pdf]").forEach(el => el.addEventListener("click", async ev => {
+  ev.preventDefault();
+  const line = el.closest(".pdfline");
+  const msg = (line && line.querySelector(".pdf-art-msg")) || document.querySelector(".pdf-art-msg");
+  const say = t => { if (msg) msg.textContent = t; };
+  if (!onClaude) { browserSave(el.dataset.pdf, el.dataset.pdf.split("/").pop(), msg, false); return; }
+  const btn = el.tagName === "BUTTON" ? el : null;
+  if (btn) btn.disabled = true;
+  say("Se pregătește PDF-ul…");
+  try {
+    const r = await fetch(el.dataset.pdf);
+    if (!r.ok) throw { code: "fetch" };
+    const blob = await r.blob();
+    const filename = el.dataset.pdf.split("/").pop();
+    const how = await saveFile(blob, filename);
+    say(`Salvat: ${filename}`);
+  } catch (e) {
+    const c = e && e.code;
+    if (c === "unavailable" || c === "not_granted") showPdf(el.dataset.pdf);
+    say(c === "declined" ? "Salvarea a fost anulată." :
+      c === "rate_limited" ? "O salvare e deja în curs. Încercați din nou peste câteva secunde." :
+      c === "unavailable" || c === "not_granted" ? "Descărcarea e disponibilă doar pentru cei din organizația autorului; articolul s-a deschis mai jos, în pagină." :
+      "PDF-ul nu a putut fi descărcat. Reîncărcați pagina și încercați din nou.");
+  } finally { if (btn) btn.disabled = false; }
+}));
+</script>
